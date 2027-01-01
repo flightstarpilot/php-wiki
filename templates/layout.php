@@ -44,7 +44,7 @@ if ($uiLayout === 'docs' && !empty($docsToc)) {
 }
 ?>
 <!doctype html>
-<html lang="<?= e($curLang) ?>">
+<html lang="<?= e($curLang) ?>"<?= \Wiki\Services\ThemeService::htmlAttributes() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -56,6 +56,7 @@ if ($uiLayout === 'docs' && !empty($docsToc)) {
   <link rel="icon" href="<?= e($favicon) ?>">
 <?php endif; ?>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
+<?= \Wiki\Services\ThemeService::head() ?>
 <link rel="stylesheet" href="<?= e(url('vendor/toastui/toastui-editor.min.css')) ?>">
 <style>
   .markdown-body h1{font-size:1.6rem;font-weight:700;margin:1.4rem 0 .8rem;}
@@ -64,15 +65,15 @@ if ($uiLayout === 'docs' && !empty($docsToc)) {
   .markdown-body p{margin:.6rem 0;line-height:1.75;}
   .markdown-body ul{list-style:disc;padding-left:1.4rem;margin:.6rem 0;}
   .markdown-body ol{list-style:decimal;padding-left:1.4rem;margin:.6rem 0;}
-  .markdown-body code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:.9em;}
-  .markdown-body pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto;margin:.8rem 0;}
+  .markdown-body code{background:var(--wiki-code-bg,#f1f5f9);color:var(--wiki-code-fg,#0f172a);padding:1px 5px;border-radius:4px;font-size:.9em;}
+  .markdown-body pre{background:var(--wiki-pre-bg,#0f172a);color:var(--wiki-pre-fg,#e2e8f0);padding:14px;border-radius:8px;overflow:auto;margin:.8rem 0;}
   .markdown-body pre code{background:none;color:inherit;padding:0;}
-  .markdown-body blockquote{border-left:3px solid #cbd5e1;padding-left:1rem;color:#64748b;margin:.8rem 0;}
-  .markdown-body a{color:#2563eb;text-decoration:underline;}
+  .markdown-body blockquote{border-left:3px solid var(--wiki-border-strong,#cbd5e1);padding-left:1rem;color:var(--wiki-muted,#64748b);margin:.8rem 0;}
+  .markdown-body a{color:var(--wiki-accent-text,#2563eb);text-decoration:underline;}
   .markdown-body table{border-collapse:collapse;margin:.8rem 0;}
-  .markdown-body th,.markdown-body td{border:1px solid #e2e8f0;padding:6px 10px;}
+  .markdown-body th,.markdown-body td{border:1px solid var(--wiki-border,#e2e8f0);padding:6px 10px;}
   .markdown-body img{max-width:100%;border-radius:6px;}
-  .markdown-body mark{background:#fef08a;padding:0 2px;border-radius:2px;}
+  .markdown-body mark{background:var(--wiki-mark,#fef08a);padding:0 2px;border-radius:2px;}
   <?php if ($uiLayout === 'docs'): ?>
   /* Documentation layout: flat surfaces, a wider navigation rail and
      headings that scroll clear of the sticky header. */
@@ -80,12 +81,12 @@ if ($uiLayout === 'docs' && !empty($docsToc)) {
   .layout-docs .site-header-inner{max-width:100rem;}
   .layout-docs .markdown-body{font-size:1rem;line-height:1.8;}
   .layout-docs .markdown-body h1{font-size:2rem;letter-spacing:-.02em;margin:0 0 1rem;}
-  .layout-docs .markdown-body h2{font-size:1.45rem;border-bottom:1px solid #e2e8f0;padding-bottom:.35rem;margin:2rem 0 .75rem;scroll-margin-top:5rem;}
+  .layout-docs .markdown-body h2{font-size:1.45rem;border-bottom:1px solid var(--wiki-border,#e2e8f0);padding-bottom:.35rem;margin:2rem 0 .75rem;scroll-margin-top:5rem;}
   .layout-docs .markdown-body h3{font-size:1.15rem;margin:1.5rem 0 .5rem;scroll-margin-top:5rem;}
   .layout-docs .markdown-body p{line-height:1.8;margin:.75rem 0;}
-  .layout-docs .markdown-body a{text-decoration:none;border-bottom:1px solid rgba(37,99,235,.35);}
-  .layout-docs .markdown-body a:hover{border-bottom-color:#2563eb;}
-  .layout-docs .docs-main .bg-white{background-color:transparent;}
+  .layout-docs .markdown-body a{text-decoration:none;border-bottom:1px solid var(--wiki-accent-border,#93c5fd);}
+  .layout-docs .markdown-body a:hover{border-bottom-color:var(--wiki-accent-text,#2563eb);}
+  .layout-docs .docs-main .bg-white{background-color:transparent!important;}
   .layout-docs .docs-main .shadow{box-shadow:none;}
   .layout-docs .docs-main > article > header{padding:0 0 1rem;}
   .layout-docs .docs-main > article > header h1{font-size:2rem;letter-spacing:-.02em;}

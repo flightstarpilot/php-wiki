@@ -11,6 +11,9 @@ use Wiki\Models\Redirect;
 use Wiki\Models\Settings;
 use Wiki\Models\TranslationGroup;
 use Wiki\Models\User;
+use Wiki\Services\I18nService;
+
+$t = fn(string $k, array $p = []) => I18nService::t($k, $p);
 
 // ------------------------------------------------------------------
 // URL routing
@@ -52,32 +55,35 @@ if ($action === 'settings' && ($_GET['action'] ?? '') === 'rebuild') {
 
 if ($action === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) {
-        $loginError = 'CSRF check failed';
+        $loginError = $t('admin.error.csrf');
     } else {
         if (Auth::login(trim($_POST['username'] ?? ''), (string)($_POST['password'] ?? ''))) {
             AuditLog::log('auth_login', 'user', (int)Auth::user()['id'], ['via' => 'password']);
             redirect('admin');
         }
-        $loginError = 'Invalid username or password';
+        $loginError = $t('admin.login.invalid_credentials');
     }
 }
 
 if ($action === 'logout') { Auth::logout(); redirect('admin/login'); }
 
 if (!Auth::check()) { require WIKI_ROOT . '/templates/admin/login.php'; exit; }
-if (!Auth::isAdmin()) { http_response_code(403); exit('Forbidden'); }
+if (!Auth::isAdmin()) { http_response_code(403); exit($t('error.forbidden')); }
 
 // Settings save
 if ($action === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && empty($_GET['action'])) {
     if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) {
-        $saveMsg = ['type' => 'error', 'text' => 'CSRF check failed'];
+        $saveMsg = ['type' => 'error', 'text' => $t('admin.error.csrf')];
     } else {
         $posted = $_POST['settings'] ?? [];
         $defaults = Settings::defaults();
         $count = 0;
         foreach ($posted as $k => $v) {
             if (!array_key_exists($k, $defaults)) continue;
-            Settings::set($k, is_array($v) ? implode(',', $v) : (string)$v);
+            $value = is_array($v) ? implode(',', $v) : (string)$v;
+            if ($k === 'ui.theme_color') $value = \Wiki\Services\ThemeService::normalize($value);
+            if ($k === 'ui.dark_mode' && !in_array($value, ['auto', 'light', 'dark'], true)) $value = 'auto';
+            Settings::set($k, $value);
             $count++;
         }
         foreach ($defaults as $k => $defVal) {
@@ -90,7 +96,7 @@ if ($action === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && empty($_G
         }
         \Wiki\Services\CacheService::flush();
         AuditLog::log('admin.settings.save', 'settings', null, ['count' => $count]);
-        $saveMsg = ['type' => 'success', 'text' => "Saved $count settings"];
+        $saveMsg = ['type' => 'success', 'text' => $t('admin.flash.settings_saved', ['count' => $count])];
     }
 }
 
@@ -104,34 +110,34 @@ if ($action === 'settings' && !empty($_GET['rebuild'])) {
 if ($action === 'pages') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'delete' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         TranslationGroup::deleteCascade((int)$_GET['id']);
         AuditLog::log('page_delete_group', 'translation_group', (int)$_GET['id']);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Group deleted'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.group_deleted')];
         redirect('admin/pages');
     }
     if ($sub === 'move' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $parentId = ($_POST['parent_id'] ?? '') !== '' ? (int)$_POST['parent_id'] : null;
         $sortOrder = (int)($_POST['sort_order'] ?? 0);
         TranslationGroup::move((int)$_GET['id'], $parentId, $sortOrder);
         AuditLog::log('page_move', 'translation_group', (int)$_GET['id'], ['parent' => $parentId, 'sort' => $sortOrder]);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Moved'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.group_moved')];
         redirect('admin/pages');
     }
     if ($sub === 'lock' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $locked = (string)($_POST['locked'] ?? '0') === '1';
         TranslationGroup::setLocked((int)$_GET['id'], $locked);
         AuditLog::log('page_lock', 'translation_group', (int)$_GET['id'], ['locked' => $locked]);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $locked ? 'Locked' : 'Unlocked'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $locked ? $t('admin.flash.group_locked') : $t('admin.flash.group_unlocked')];
         redirect('admin/pages');
     }
 }
 
 // Attachments
 if ($action === 'attachments' && ($_GET['action'] ?? '') === 'delete' && !empty($_GET['id'])) {
-    if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+    if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
     \Wiki\Services\AttachmentService::delete((int)$_GET['id']);
     AuditLog::log('attachment_delete', 'attachment', (int)$_GET['id']);
     redirect('admin/attachments');
@@ -151,7 +157,7 @@ if ($action === 'users') {
     }
 
     if ($sub === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
 
         $username    = trim((string)($_POST['username'] ?? ''));
         $email       = trim((string)($_POST['email'] ?? ''));
@@ -176,7 +182,8 @@ if ($action === 'users') {
                 'display_name' => $displayName, 'role' => $role,
                 'status' => $status, 'email_verified' => $verified,
             ];
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Failed: ' . implode(', ', $errors)];
+            $details = implode(', ', array_map(fn($code) => $t('admin.error.field.' . $code), $errors));
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.create_failed', ['errors' => $details])];
             redirect($returnUrl);
         }
 
@@ -191,12 +198,12 @@ if ($action === 'users') {
         ]);
 
         AuditLog::log('user_create', 'user', $newId, ['username' => $username, 'role' => $role, 'status' => $status]);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'User created'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.user_created')];
         redirect($returnUrl);
     }
 
     if ($sub === 'update' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
 
         $targetId  = (int)$_GET['id'];
         $selfId    = (int)Auth::user()['id'];
@@ -204,7 +211,7 @@ if ($action === 'users') {
         $newStatus = (string)($_POST['status'] ?? 'active');
 
         if ($targetId === $selfId) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'You cannot change your own role or status.'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.self_role')];
             redirect($returnUrl);
         }
 
@@ -212,7 +219,7 @@ if ($action === 'users') {
         if ($target && $target['role'] === 'admin'
             && ($newRole !== 'admin' || $newStatus !== 'active')
             && User::countActiveAdmins([$targetId]) <= 0) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Cannot demote or deactivate the last active administrator.'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.last_admin')];
             redirect($returnUrl);
         }
 
@@ -222,40 +229,40 @@ if ($action === 'users') {
             'email_verified' => !empty($_POST['email_verified']) ? 1 : 0,
         ]);
         AuditLog::log('user_status_update', 'user', $targetId, ['role' => $newRole, 'status' => $newStatus]);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'User updated'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.user_updated')];
         redirect($returnUrl);
     }
 
     if ($sub === 'delete' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
 
         // Support both /admin/users/delete/5 and POST id=5
         $targetId = (int)($_GET['id'] ?? ($_POST['id'] ?? 0));
         $selfId   = (int)Auth::user()['id'];
 
         if (!$targetId) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'No user selected.'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.no_user_selected')];
             redirect($returnUrl);
         }
         if ($targetId === $selfId) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'You cannot delete your own account.'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.self_delete')];
             redirect($returnUrl);
         }
 
         $target = User::find($targetId);
         if ($target && $target['role'] === 'admin' && User::countActiveAdmins([$targetId]) <= 0) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Cannot delete the last active administrator.'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.last_admin_delete')];
             redirect($returnUrl);
         }
 
         User::delete($targetId);
         AuditLog::log('user_delete', 'user', $targetId);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'User deleted'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.user_deleted')];
         redirect($returnUrl);
     }
 
     if ($sub === 'batch' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
 
         $ids = $_POST['ids'] ?? [];
         $op  = (string)($_POST['op'] ?? '');
@@ -266,7 +273,7 @@ if ($action === 'users') {
         $ids = array_values(array_diff($ids, [$selfId]));
 
         if (!$ids) {
-            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'No users selected (you cannot select yourself).'];
+            $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.no_users_selected')];
             redirect($returnUrl);
         }
 
@@ -276,64 +283,64 @@ if ($action === 'users') {
             case 'set_role':
                 $role = (string)($_POST['role'] ?? '');
                 if (!in_array($role, ['user', 'editor', 'admin'], true)) {
-                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Invalid role.'];
+                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.invalid_role')];
                     redirect($returnUrl);
                 }
                 if ($role !== 'admin') {
                     $adminIds = User::filterAdminIds($ids);
                     if ($adminIds && User::countActiveAdmins($adminIds) <= 0) {
-                        $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Cannot demote the last active administrator.'];
+                        $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.last_admin_demote')];
                         redirect($returnUrl);
                     }
                 }
                 User::batchUpdate($ids, ['role' => $role]);
                 AuditLog::log('user_batch_role', 'user', null, ['count' => $count, 'role' => $role, 'ids' => $ids]);
-                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => "Updated $count users."];
+                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.users_role_updated', ['count' => $count])];
                 break;
 
             case 'set_status':
                 $status = (string)($_POST['status'] ?? '');
                 if (!in_array($status, ['active', 'pending', 'banned'], true)) {
-                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Invalid status.'];
+                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.invalid_status')];
                     redirect($returnUrl);
                 }
                 if ($status !== 'active') {
                     $adminIds = User::filterAdminIds($ids);
                     if ($adminIds && User::countActiveAdmins($adminIds) <= 0) {
-                        $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Cannot deactivate the last active administrator.'];
+                        $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.last_admin_deactivate')];
                         redirect($returnUrl);
                     }
                 }
                 User::batchUpdate($ids, ['status' => $status]);
                 AuditLog::log('user_batch_status', 'user', null, ['count' => $count, 'status' => $status, 'ids' => $ids]);
-                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => "Updated $count users."];
+                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.users_status_updated', ['count' => $count])];
                 break;
 
             case 'verify':
                 User::batchUpdate($ids, ['email_verified' => 1]);
                 AuditLog::log('user_batch_verify', 'user', null, ['count' => $count, 'ids' => $ids]);
-                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => "Verified $count users."];
+                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.users_verified', ['count' => $count])];
                 break;
 
             case 'unverify':
                 User::batchUpdate($ids, ['email_verified' => 0]);
                 AuditLog::log('user_batch_unverify', 'user', null, ['count' => $count, 'ids' => $ids]);
-                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => "Unverified $count users."];
+                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.users_unverified', ['count' => $count])];
                 break;
 
             case 'delete':
                 $adminIds = User::filterAdminIds($ids);
                 if ($adminIds && User::countActiveAdmins($adminIds) <= 0) {
-                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Cannot delete the last active administrator.'];
+                    $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.last_admin_delete')];
                     redirect($returnUrl);
                 }
                 User::batchDelete($ids);
                 AuditLog::log('user_batch_delete', 'user', null, ['count' => $count, 'ids' => $ids]);
-                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => "Deleted $count users."];
+                $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.users_deleted', ['count' => $count])];
                 break;
 
             default:
-                $_SESSION['flash_admin'] = ['type' => 'error', 'text' => 'Unknown operation.'];
+                $_SESSION['flash_admin'] = ['type' => 'error', 'text' => $t('admin.error.unknown_op')];
         }
 
         redirect($returnUrl);
@@ -344,7 +351,7 @@ if ($action === 'users') {
 if ($action === 'invites') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $code = trim((string)($_POST['code'] ?? ''));
         $expires = trim((string)($_POST['expires_at'] ?? ''));
         Invite::create([
@@ -354,14 +361,14 @@ if ($action === 'invites') {
             'expires_at' => $expires !== '' ? $expires . ' 23:59:59' : null,
         ]);
         AuditLog::log('invite_create', 'invite', null, ['code' => $code]);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Invite created'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.invite_created')];
         redirect('admin/invites');
     }
     if ($sub === 'delete' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         Invite::delete((int)$_GET['id']);
         AuditLog::log('invite_delete', 'invite', (int)$_GET['id']);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Invite deleted'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.invite_deleted')];
         redirect('admin/invites');
     }
 }
@@ -370,15 +377,15 @@ if ($action === 'invites') {
 if ($action === 'mail_templates') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $to = trim((string)($_POST['test_to'] ?? ''));
         if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-            $_SESSION['flash_mail_test'] = ['ok' => false, 'message' => 'Invalid email'];
+            $_SESSION['flash_mail_test'] = ['ok' => false, 'message' => $t('admin.error.invalid_email')];
         } else {
             $r = \Wiki\Services\MailService::send(
                 $to,
-                'Test from ' . Settings::get('site.name'),
-                "This is a test message.\n\nIf you can read this, SMTP works."
+                $t('admin.mail_templates.test_subject', ['site' => (string)Settings::get('site.name')]),
+                $t('admin.mail_templates.test_body')
             );
             $_SESSION['flash_mail_test'] = $r;
         }
@@ -386,7 +393,7 @@ if ($action === 'mail_templates') {
     }
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && $sub === '') {
         if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) {
-            $saveMsg = ['type' => 'error', 'text' => 'CSRF check failed'];
+            $saveMsg = ['type' => 'error', 'text' => $t('admin.error.csrf')];
         } else {
             $posted = $_POST['settings'] ?? [];
             $count = 0;
@@ -396,7 +403,7 @@ if ($action === 'mail_templates') {
                 $count++;
             }
             AuditLog::log('mail_template_save', 'settings', null, ['count' => $count]);
-            $saveMsg = ['type' => 'success', 'text' => "Saved $count templates"];
+            $saveMsg = ['type' => 'success', 'text' => $t('admin.flash.templates_saved', ['count' => $count])];
         }
     }
 }
@@ -405,22 +412,22 @@ if ($action === 'mail_templates') {
 if ($action === 'redirects') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $from = trim((string)($_POST['from_path'] ?? ''));
         $to   = trim((string)($_POST['to_path'] ?? ''));
         $code = (int)($_POST['status_code'] ?? 301);
         if ($from !== '' && $to !== '') {
             Redirect::create($from, $to, $code, null, (int)Auth::user()['id']);
             AuditLog::log('redirect_create', 'redirect', null, ['from' => $from, 'to' => $to, 'status' => $code]);
-            $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Redirect created'];
+            $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.redirect_created')];
         }
         redirect('admin/redirects');
     }
     if ($sub === 'delete' && !empty($_GET['id']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         Redirect::delete((int)$_GET['id']);
         AuditLog::log('redirect_delete', 'redirect', (int)$_GET['id']);
-        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => 'Redirect deleted'];
+        $_SESSION['flash_admin'] = ['type' => 'success', 'text' => $t('admin.flash.redirect_deleted')];
         redirect('admin/redirects');
     }
 }
@@ -429,7 +436,7 @@ if ($action === 'redirects') {
 if ($action === 'not_found') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'clear' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         NotFoundLog::clear();
         redirect('admin/not_found');
     }
@@ -439,7 +446,7 @@ if ($action === 'not_found') {
 if ($action === 'audit') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'clear' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         AuditLog::clear();
         AuditLog::log('audit_clear');
         redirect('admin/audit?cleared=1');
@@ -450,7 +457,7 @@ if ($action === 'audit') {
 if ($action === 'storage') {
     $sub = $_GET['action'] ?? '';
     if ($sub === 'test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $cfg = require WIKI_ROOT . '/config/config.php';
         $driver = (string)($cfg['db']['driver'] ?? 'sqlite');
         if ($driver === 'http') {
@@ -459,7 +466,7 @@ if ($action === 'storage') {
             try {
                 $db = \Wiki\Database\DatabaseFactory::make($cfg['db']);
                 $db->fetchValue('SELECT 1');
-                $r = ['ok' => true, 'message' => 'Connection OK'];
+                $r = ['ok' => true, 'message' => $t('admin.flash.connection_ok')];
             } catch (\Throwable $e) {
                 $r = ['ok' => false, 'message' => $e->getMessage()];
             }
@@ -468,24 +475,24 @@ if ($action === 'storage') {
         redirect('admin/storage');
     }
     if ($sub === 'cache_test' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $_SESSION['flash_storage'] = \Wiki\Services\CacheService::test();
         redirect('admin/storage');
     }
     if ($sub === 'cache_flush' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         \Wiki\Services\CacheService::flush();
-        $_SESSION['flash_storage'] = ['ok' => true, 'message' => 'Cache cleared'];
+        $_SESSION['flash_storage'] = ['ok' => true, 'message' => $t('admin.flash.cache_cleared')];
         redirect('admin/storage');
     }
     if ($sub === 'vacuum' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit('CSRF check failed'); }
+        if (!Auth::verifyCsrf($_POST['csrf'] ?? null)) { http_response_code(400); exit($t('admin.error.csrf')); }
         $cfg = require WIKI_ROOT . '/config/config.php';
         if (($cfg['db']['driver'] ?? '') === 'sqlite') {
             try {
                 $db = \Wiki\Database\DatabaseFactory::make($cfg['db']);
                 $db->pdo()->exec('VACUUM');
-                $_SESSION['flash_storage'] = ['ok' => true, 'message' => 'VACUUM completed'];
+                $_SESSION['flash_storage'] = ['ok' => true, 'message' => $t('admin.flash.vacuum_done')];
             } catch (\Throwable $e) {
                 $_SESSION['flash_storage'] = ['ok' => false, 'message' => $e->getMessage()];
             }

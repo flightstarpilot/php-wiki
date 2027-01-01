@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `ui.theme_color` and `ui.dark_mode` are now real appearance controls. Both
+  settings previously existed in the settings table and the admin form but
+  nothing read them. `ThemeService` validates the accent colour, derives
+  hover, tint and readable-foreground shades from it and renders one `<style>`
+  block that repoints the colour utilities used by the templates. Dark mode
+  supports `auto` (via `prefers-color-scheme`, no JavaScript required),
+  `light` and `dark`, and covers surfaces, borders, text, code blocks, tables
+  and the feedback boxes. The theme applies to the public site in both
+  layouts, the auth screens, the 403/404 pages and the admin panel.
+- The accent colour is edited with a colour picker in the settings form and
+  normalised to `#rrggbb` on save.
 - Two interface layouts, selected with the new `ui.layout` setting:
   `wiki` (compact sidebar, the previous look and the default) and `docs`
   (documentation layout with a persistent navigation rail, a narrower reading
@@ -19,12 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Every user-facing string in the admin panel now comes from the language
+  packs: controller flash messages, validation errors, login errors, role and
+  status labels, the mail test message and the timezone "Other" group were
+  hard-coded English before and stayed English in all eight UI languages.
+  All eight packs now carry the 55 additional keys.
 - The public interface is now rendered by `templates/layouts/wiki.php` or
   `templates/layouts/docs.php`; `templates/layout.php` prepares the shared
   context and picks the shell.
 - The Japanese, Korean, French, German, Spanish and Russian UI packs are now
-  complete: every one of the 558 interface strings is translated instead of
-  silently falling back to English.
+  complete: every interface string is translated instead of silently falling
+  back to English.
 
 ### Fixed
 
@@ -35,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   the page/issue/proposal controllers loaded Tailwind from
   `cdn.tailwindcss.com` instead of the bundled `assets/tailwind.min.js`,
   which broke styling on offline and air-gapped installs.
+- Viewing a page whose content falls back to another language raised
+  "Undefined variable $lang" in `templates/page/view.php` and produced
+  `page/<slug>//edit` links for the "Translate this page" and "Create this
+  language version" actions. Both links now point at the expected language.
 
 ## [0.2.0] - 2026-10-11
 

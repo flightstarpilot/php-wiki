@@ -20,7 +20,8 @@ maintainers and contributors think would be worth doing next.
 - Page export to Markdown, HTML, and PDF.
 - Login attempt rate limiting.
 - Search ranking improvements: title weight, recency weight.
-- Dark mode toggle with per-user preference.
+- Per-user appearance preference (dark mode currently follows the site-wide
+  `ui.dark_mode` setting rather than a visitor choice).
 
 ## Long term
 

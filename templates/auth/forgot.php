@@ -5,13 +5,14 @@ $sent = $sent ?? false;
 $error = $error ?? '';
 ?>
 <!doctype html>
-<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>">
+<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>"<?= \Wiki\Services\ThemeService::htmlAttributes() ?>>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($t('auth.forgot')) ?> · <?= e($siteName) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
+<?= \Wiki\Services\ThemeService::head() ?>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center">
+<body class="bg-slate-50 min-h-screen flex items-center justify-center">
 <form method="post" action="<?= e(url('forgot')) ?>" class="bg-white rounded shadow p-8 w-80 space-y-4">
   <h1 class="text-xl font-bold text-center"><?= e($t('auth.forgot')) ?></h1>
 

@@ -53,7 +53,7 @@ $actionPrefixes = ['auth', 'admin', 'page', 'issue', 'proposal', 'user', 'profil
 
     <label class="md:col-span-2">
       <span class="block text-xs text-slate-500 mb-1"><?= e($t('admin.audit.filter_target')) ?></span>
-      <input name="target_type" value="<?= e($filters['target_type']) ?>" placeholder="user / page / issue"
+      <input name="target_type" value="<?= e($filters['target_type']) ?>" placeholder="<?= e($t('admin.audit.filter_target_hint')) ?>"
              class="w-full border rounded px-2 py-1.5">
     </label>
 

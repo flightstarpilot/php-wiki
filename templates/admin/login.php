@@ -3,14 +3,15 @@ $t = fn(string $k, array $p = []) => \Wiki\Services\I18nService::t($k, $p);
 $siteName = \Wiki\Models\Settings::get('site.name');
 ?>
 <!doctype html>
-<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>">
+<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>"<?= \Wiki\Services\ThemeService::htmlAttributes() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($t('auth.login')) ?> · <?= e($siteName) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
+<?= \Wiki\Services\ThemeService::head() ?>
 </head>
-<body class="bg-slate-100 min-h-screen flex items-center justify-center">
+<body class="bg-slate-50 min-h-screen flex items-center justify-center">
 <form method="post" action="<?= e(url('admin/login')) ?>" class="bg-white rounded shadow p-8 w-80 space-y-4">
   <h1 class="text-xl font-bold text-center"><?= e($siteName) ?></h1>
   <?php if (!empty($loginError)): ?>

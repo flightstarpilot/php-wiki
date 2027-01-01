@@ -36,6 +36,7 @@ $typeMap = [
     'search.mode'               => 'choices:simple|fts',
     'ui.layout'                 => 'choices:wiki|docs',
     'ui.dark_mode'              => 'choices:auto|light|dark',
+    'ui.theme_color'            => 'color',
     'site.footer'               => 'textarea',
     'seo.404_content'           => 'textarea',
     'ui.custom_css'             => 'textarea',
@@ -143,7 +144,9 @@ function render_timezone_select(string $name, string $current): string
     $byRegion = [];
     foreach (timezone_identifiers_list() as $z) {
         $parts = explode('/', $z, 2);
-        $region = count($parts) > 1 ? $parts[0] : 'Other';
+        $region = count($parts) > 1
+            ? $parts[0]
+            : \Wiki\Services\I18nService::t('admin.timezone_other');
         $byRegion[$region][] = $z;
     }
     ksort($byRegion);
@@ -299,6 +302,12 @@ if (!empty($saveMsg)) {
                         </option>
                       <?php endforeach; ?>
                     </select>
+                  <?php elseif ($type === 'color'): ?>
+                    <span class="mt-1 flex items-center gap-3">
+                      <input type="color" name="settings[<?= e($k) ?>]" value="<?= e((string)$val) ?>"
+                             class="h-9 w-16 border rounded bg-white p-1 cursor-pointer">
+                      <span class="font-mono text-xs text-slate-500"><?= e((string)$val) ?></span>
+                    </span>
                   <?php elseif ($type === 'password'): ?>
                     <input type="password" name="settings[<?= e($k) ?>]"
                            value="<?= e((string)$val) ?>"
@@ -427,7 +436,7 @@ document.getElementById('test-s3-btn')?.addEventListener('click', async () => {
   try {
     const res = await fetch('<?= e(url('api/test-s3')) ?>', { method: 'POST', body: fd, credentials: 'same-origin' });
     const json = await res.json();
-    msg.textContent = json.message || (json.ok ? 'OK' : 'Failed');
+    msg.textContent = json.message || (json.ok ? <?= json_encode($t('admin.attachment.test_ok')) ?> : <?= json_encode($t('admin.attachment.test_failed')) ?>);
     msg.className = 'text-xs ' + (json.ok ? 'text-green-600' : 'text-red-600');
   } catch (e) {
     msg.textContent = String(e);

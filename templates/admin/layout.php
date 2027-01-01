@@ -17,14 +17,15 @@ $menu = [
 ];
 ?>
 <!doctype html>
-<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>">
+<html lang="<?= e(\Wiki\Services\I18nService::current()) ?>"<?= \Wiki\Services\ThemeService::htmlAttributes() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($pageTitle) ?> · <?= e(\Wiki\Models\Settings::get('site.name')) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
+<?= \Wiki\Services\ThemeService::head() ?>
 </head>
-<body class="bg-slate-100 min-h-screen">
+<body class="bg-slate-50 min-h-screen">
 <div class="flex min-h-screen">
   <aside class="w-56 bg-slate-900 text-slate-300 flex-shrink-0 flex flex-col">
     <div class="p-4 border-b border-slate-700">

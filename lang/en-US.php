@@ -252,7 +252,6 @@ return [
     'admin.redirects.confirm_delete' => 'Delete this redirect?',
     'admin.audit.title'         => 'Audit log',
     'admin.audit.filter'        => 'Filter by action prefix',
-    'admin.audit.filter_apply'  => 'Filter',
     'admin.audit.clear'         => 'Clear log',
     'admin.audit.confirm_clear' => 'Delete every audit record?',
     'admin.audit.empty'         => 'No log entries.',

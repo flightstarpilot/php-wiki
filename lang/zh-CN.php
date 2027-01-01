@@ -252,7 +252,6 @@ return [
     'admin.redirects.confirm_delete' => '确定删除此重定向？',
     'admin.audit.title'         => '审计日志',
     'admin.audit.filter'        => '按 action 前缀筛选',
-    'admin.audit.filter_apply'  => '筛选',
     'admin.audit.clear'         => '清空日志',
     'admin.audit.confirm_clear' => '确定删除所有审计记录？',
     'admin.audit.empty'         => '暂无日志。',

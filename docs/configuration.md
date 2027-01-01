@@ -162,7 +162,7 @@ Each of the following is `0` or `1`.
 | Key               | Description                                                        |
 | ----------------- | ------------------------------------------------------------------ |
 | `ui.layout`       | `wiki` (sidebar layout, default) or `docs` (documentation layout). |
-| `ui.theme_color`  | Primary color as a hex value.                                      |
+| `ui.theme_color`  | Accent colour as a hex value, e.g. `#3b82f6`.                      |
 | `ui.dark_mode`    | `auto`, `light`, or `dark`.                                        |
 | `ui.custom_css`   | Raw CSS injected into every page.                                  |
 | `ui.custom_js`    | Raw JavaScript injected into every page.                           |
@@ -177,4 +177,23 @@ same header, navigation tree and page templates:
   the `h2`/`h3` headings of the rendered page. The table of contents only
   appears on page views and only when the page has headings.
 
-The admin panel is not affected: it always uses its own dark sidebar layout.
+`ui.theme_color` and `ui.dark_mode` drive the appearance layer, rendered by
+`ThemeService` into a single `<style>` block in the document head:
+
+- The accent colour is validated on save (three or six digit hex, stored as
+  `#rrggbb`), then expanded into hover, tint, border and readable-foreground
+  shades. Buttons, links, active tabs, focus states and badges pick it up
+  together, so no template hard-codes a colour.
+- `ui.dark_mode` accepts `light` (always light), `dark` (always dark) or
+  `auto` (follow the operating system). `auto` is implemented with a
+  `prefers-color-scheme` media query, so it works without JavaScript and
+  reacts when the OS theme changes. Explicit modes set a `dark` class on the
+  `<html>` element.
+- The palette covers surfaces, borders, body text, muted text, code blocks,
+  tables, blockquotes and the green/red/amber feedback boxes.
+
+Both settings apply to the public site in either layout, to the login,
+registration, password reset and verification screens, to the 403/404 pages
+and to the admin panel. The admin sidebar keeps its dark styling by design;
+in dark mode it simply sits a shade darker than the page surface.
+

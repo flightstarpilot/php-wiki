@@ -4,8 +4,8 @@ $currentSlug = $group['slug'];
 $defaultLang = (string)\Wiki\Models\Settings::get('site.default_lang');
 $t           = fn(string $k, array $p = []) => \Wiki\Services\I18nService::t($k, $p);
 
-$viewLang     = $page['lang'] ?? $lang ?? \Wiki\Services\I18nService::current();
-$expectedLang = $lang ?? \Wiki\Services\I18nService::current();
+$expectedLang = $expectedLang ?? \Wiki\Services\I18nService::current();
+$viewLang     = $page['lang'] ?? $expectedLang;
 $viewUrl      = url('page/' . $group['slug'] . ($viewLang === $defaultLang ? '' : '/' . $viewLang));
 
 $featureIssues    = \Wiki\Models\Settings::getBool('feature.issues');
@@ -87,7 +87,7 @@ ob_start();
       <?= icon('alert', 'w-4 h-4') ?>
       <span><?= e($t('page.fallback_notice', ['lang' => $expectedLang, 'fallback' => $page['lang']])) ?></span>
       <?php if (\Wiki\Auth\Auth::isEditor()): ?>
-        <a class="underline ml-2" href="<?= e(url('page/' . $group['slug'] . '/' . $lang . '/edit')) ?>"><?= e($t('page.translate')) ?></a>
+        <a class="underline ml-2" href="<?= e(url('page/' . $group['slug'] . '/' . $expectedLang . '/edit')) ?>"><?= e($t('page.translate')) ?></a>
       <?php endif; ?>
     </div>
   <?php endif; ?>
@@ -105,7 +105,7 @@ ob_start();
     <?php else: ?>
       <p class="text-slate-500"><?= e($t('page.no_content')) ?></p>
       <?php if (\Wiki\Auth\Auth::isEditor()): ?>
-        <a href="<?= e(url('page/' . $group['slug'] . '/' . $lang . '/edit')) ?>"
+        <a href="<?= e(url('page/' . $group['slug'] . '/' . $expectedLang . '/edit')) ?>"
            class="inline-block mt-4 px-4 py-2 bg-blue-600 text-white rounded">
           <?= e($t('page.create_this_lang')) ?>
         </a>

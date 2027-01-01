@@ -19,8 +19,16 @@ $backParams = array_filter(array_merge($filters, ['per_page' => $perPage, 'page'
 $qbase = array_filter(array_merge($filters, ['per_page' => $perPage]), fn($v) => $v !== '');
 $mkUrl = fn(array $override) => 'admin/users?' . http_build_query(array_merge($qbase, $override));
 
-$roleOptions   = ['user' => 'user', 'editor' => 'editor', 'admin' => 'admin'];
-$statusOptions = ['active' => 'active', 'pending' => 'pending', 'banned' => 'banned'];
+$roleOptions   = [
+    'user'   => $t('admin.role.user'),
+    'editor' => $t('admin.role.editor'),
+    'admin'  => $t('admin.role.admin'),
+];
+$statusOptions = [
+    'active'  => $t('admin.status.active'),
+    'pending' => $t('admin.status.pending'),
+    'banned'  => $t('admin.status.banned'),
+];
 
 $flash = $_SESSION['flash_admin'] ?? null;
 unset($_SESSION['flash_admin']);
@@ -86,8 +94,8 @@ $showCreateForm = !empty($createData);
     <label>
       <span class="block text-xs text-slate-500 mb-1"><?= e($t('admin.users.role')) ?></span>
       <select name="role" class="w-full border rounded px-3 py-2">
-        <?php foreach ($roleOptions as $v): ?>
-          <option value="<?= e($v) ?>" <?= ($createData['role'] ?? 'user') === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+        <?php foreach ($roleOptions as $v => $label): ?>
+          <option value="<?= e($v) ?>" <?= ($createData['role'] ?? 'user') === $v ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
@@ -95,8 +103,8 @@ $showCreateForm = !empty($createData);
     <label>
       <span class="block text-xs text-slate-500 mb-1"><?= e($t('admin.users.status')) ?></span>
       <select name="status" class="w-full border rounded px-3 py-2">
-        <?php foreach ($statusOptions as $v): ?>
-          <option value="<?= e($v) ?>" <?= ($createData['status'] ?? 'active') === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+        <?php foreach ($statusOptions as $v => $label): ?>
+          <option value="<?= e($v) ?>" <?= ($createData['status'] ?? 'active') === $v ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
@@ -135,8 +143,8 @@ $showCreateForm = !empty($createData);
       <span class="block text-xs text-slate-500 mb-1"><?= e($t('admin.users.filter_role')) ?></span>
       <select name="role" class="w-full border rounded px-2 py-1.5">
         <option value=""><?= e($t('admin.users.filter_any')) ?></option>
-        <?php foreach ($roleOptions as $v): ?>
-          <option value="<?= e($v) ?>" <?= $filters['role'] === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+        <?php foreach ($roleOptions as $v => $label): ?>
+          <option value="<?= e($v) ?>" <?= $filters['role'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
@@ -145,8 +153,8 @@ $showCreateForm = !empty($createData);
       <span class="block text-xs text-slate-500 mb-1"><?= e($t('admin.users.filter_status')) ?></span>
       <select name="status" class="w-full border rounded px-2 py-1.5">
         <option value=""><?= e($t('admin.users.filter_any')) ?></option>
-        <?php foreach ($statusOptions as $v): ?>
-          <option value="<?= e($v) ?>" <?= $filters['status'] === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+        <?php foreach ($statusOptions as $v => $label): ?>
+          <option value="<?= e($v) ?>" <?= $filters['status'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
         <?php endforeach; ?>
       </select>
     </label>
@@ -192,8 +200,8 @@ $showCreateForm = !empty($createData);
 
     <select name="role" class="border rounded px-2 py-1 text-xs">
       <option value=""><?= e($t('admin.users.batch_role_placeholder')) ?></option>
-      <?php foreach ($roleOptions as $v): ?>
-        <option value="<?= e($v) ?>"><?= e($v) ?></option>
+      <?php foreach ($roleOptions as $v => $label): ?>
+        <option value="<?= e($v) ?>"><?= e($label) ?></option>
       <?php endforeach; ?>
     </select>
     <button type="submit" name="op" value="set_role"
@@ -203,8 +211,8 @@ $showCreateForm = !empty($createData);
 
     <select name="status" class="border rounded px-2 py-1 text-xs">
       <option value=""><?= e($t('admin.users.batch_status_placeholder')) ?></option>
-      <?php foreach ($statusOptions as $v): ?>
-        <option value="<?= e($v) ?>"><?= e($v) ?></option>
+      <?php foreach ($statusOptions as $v => $label): ?>
+        <option value="<?= e($v) ?>"><?= e($label) ?></option>
       <?php endforeach; ?>
     </select>
     <button type="submit" name="op" value="set_status"
@@ -265,7 +273,7 @@ $showCreateForm = !empty($createData);
             $isSelf = (int)$u['id'] === $selfId;
             $rowFormId = 'user-form-' . (int)$u['id'];
         ?>
-          <tr class="border-t <?= $isSelf ? 'bg-blue-50/30' : '' ?>">
+          <tr class="border-t <?= $isSelf ? 'bg-blue-50' : '' ?>">
             <td class="px-3 py-2">
               <?php if (!$isSelf): ?>
                 <input type="checkbox" name="ids[]" value="<?= (int)$u['id'] ?>" class="row-checkbox" form="batch-form">
@@ -296,15 +304,15 @@ $showCreateForm = !empty($createData);
               </form>
               <td class="px-3 py-2">
                 <select name="role" form="<?= e($rowFormId) ?>" class="w-full border rounded px-2 py-1 text-xs">
-                  <?php foreach ($roleOptions as $v): ?>
-                    <option value="<?= e($v) ?>" <?= $u['role'] === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+                  <?php foreach ($roleOptions as $v => $label): ?>
+                    <option value="<?= e($v) ?>" <?= $u['role'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
                   <?php endforeach; ?>
                 </select>
               </td>
               <td class="px-3 py-2">
                 <select name="status" form="<?= e($rowFormId) ?>" class="w-full border rounded px-2 py-1 text-xs">
-                  <?php foreach ($statusOptions as $v): ?>
-                    <option value="<?= e($v) ?>" <?= $u['status'] === $v ? 'selected' : '' ?>><?= e($v) ?></option>
+                  <?php foreach ($statusOptions as $v => $label): ?>
+                    <option value="<?= e($v) ?>" <?= $u['status'] === $v ? 'selected' : '' ?>><?= e($label) ?></option>
                   <?php endforeach; ?>
                 </select>
               </td>

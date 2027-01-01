@@ -10,6 +10,7 @@ use Wiki\Models\Issue;
 use Wiki\Models\Settings;
 use Wiki\Models\TranslationGroup;
 use Wiki\Services\I18nService;
+use Wiki\Services\ThemeService;
 use Wiki\Services\NotificationService;
 
 class IssueController
@@ -154,8 +155,10 @@ class IssueController
         http_response_code(403);
         $lang = e(I18nService::current());
         $msg  = e(I18nService::t('error.forbidden'));
-        echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
-           . '<title>403</title><script src="' . e(url('assets/tailwind.min.js')) . '"></script></head><body>'
+        echo '<!doctype html><html lang="' . $lang . '"' . ThemeService::htmlAttributes() . '><head><meta charset="utf-8">'
+           . '<meta name="viewport" content="width=device-width,initial-scale=1">'
+           . '<title>403</title><script src="' . e(url('assets/tailwind.min.js')) . '"></script>'
+           . ThemeService::head() . '</head><body class="bg-slate-50">'
            . '<div class="max-w-lg mx-auto mt-24 text-center font-sans">'
            . '<h1 class="text-5xl font-bold text-slate-800">403</h1>'
            . '<p class="mt-4 text-slate-500">' . $msg . '</p></div></body></html>';
