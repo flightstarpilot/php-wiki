@@ -223,7 +223,7 @@ class ProposalController
         echo '<!doctype html><html lang="' . $lang . '"' . ThemeService::htmlAttributes() . '><head><meta charset="utf-8">'
            . '<meta name="viewport" content="width=device-width,initial-scale=1">'
            . '<title>403</title><script src="' . e(url('assets/tailwind.min.js')) . '"></script>'
-           . ThemeService::head() . '</head><body class="bg-slate-50">'
+           . ThemeService::head() . ThemeService::assets() . '</head><body class="bg-slate-50">'
            . '<div class="max-w-lg mx-auto mt-24 text-center font-sans">'
            . '<h1 class="text-5xl font-bold text-slate-800">403</h1>'
            . '<p class="mt-4 text-slate-500">' . $msg . '</p></div></body></html>';

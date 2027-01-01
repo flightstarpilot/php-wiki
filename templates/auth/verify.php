@@ -10,6 +10,7 @@ $u = \Wiki\Auth\Auth::user();
 <title><?= e($t('auth.verify_title')) ?> · <?= e($siteName) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 <?= \Wiki\Services\ThemeService::head() ?>
+<?= \Wiki\Services\ThemeService::assets() ?>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center">
 <div class="bg-white rounded shadow p-8 w-96 space-y-4 text-center">

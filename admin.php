@@ -82,6 +82,7 @@ if ($action === 'settings' && $_SERVER['REQUEST_METHOD'] === 'POST' && empty($_G
             if (!array_key_exists($k, $defaults)) continue;
             $value = is_array($v) ? implode(',', $v) : (string)$v;
             if ($k === 'ui.theme_color') $value = \Wiki\Services\ThemeService::normalize($value);
+            if ($k === 'ui.style') $value = \Wiki\Services\ThemeService::normalizeStyle($value);
             if ($k === 'ui.dark_mode' && !in_array($value, ['auto', 'light', 'dark'], true)) $value = 'auto';
             Settings::set($k, $value);
             $count++;

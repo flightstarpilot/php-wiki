@@ -10,6 +10,7 @@ $siteName = \Wiki\Models\Settings::get('site.name');
 <title><?= e($t('auth.login')) ?> · <?= e($siteName) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 <?= \Wiki\Services\ThemeService::head() ?>
+<?= \Wiki\Services\ThemeService::assets() ?>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center">
 <form method="post" action="<?= e(url('admin/login')) ?>" class="bg-white rounded shadow p-8 w-80 space-y-4">

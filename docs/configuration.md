@@ -162,8 +162,10 @@ Each of the following is `0` or `1`.
 | Key               | Description                                                        |
 | ----------------- | ------------------------------------------------------------------ |
 | `ui.layout`       | `wiki` (sidebar layout, default) or `docs` (documentation layout). |
+| `ui.style`        | `classic` (flat surfaces, default) or `glass` (liquid glass).      |
 | `ui.theme_color`  | Accent colour as a hex value, e.g. `#3b82f6`.                      |
 | `ui.dark_mode`    | `auto`, `light`, or `dark`.                                        |
+| `ui.motion`       | `1` enables the motion layer; `0` (default) keeps the plain UI.    |
 | `ui.custom_css`   | Raw CSS injected into every page.                                  |
 | `ui.custom_js`    | Raw JavaScript injected into every page.                           |
 
@@ -196,4 +198,29 @@ Both settings apply to the public site in either layout, to the login,
 registration, password reset and verification screens, to the 403/404 pages
 and to the admin panel. The admin sidebar keeps its dark styling by design;
 in dark mode it simply sits a shade darker than the page surface.
+
+`ui.style` picks the surface treatment of the same palette:
+
+- `classic` - opaque white cards on the slate page background (the historical
+  look and the default).
+- `glass` - liquid glass: cards, inputs and menus become translucent layers
+  with a backdrop blur, an inner highlight and a soft edge glow, over an
+  accent-tinted aurora backdrop. It reuses the same palette variables, so the
+  accent colour, light/dark mode and both layouts keep working unchanged.
+  Browsers without `backdrop-filter` fall back to the translucent surfaces.
+
+`ui.motion` is an explicit opt-in. When it is on, `<html>` gains
+`data-motion="1"` and `assets/wiki-motion.css` plus `assets/wiki-motion.js`
+are added to the page (page entrance, hover lift, press feedback, scroll
+reveal, header elevation). When it is off nothing is emitted, so the default
+pages keep their plain look, weight and markup. Both files are scoped to
+`html[data-motion="1"]` and respect `prefers-reduced-motion`, and the reveal
+classes are only applied by the script, so content is never hidden when
+JavaScript is unavailable.
+
+The motion timing tokens and the glass highlight recipe are adapted from
+[xiaxia-motion-library](https://github.com/xiaxia-motion/xiaxia-motion-library)
+(MIT License, Copyright (c) xiaxia-motion); the shipped files are plain CSS
+and JavaScript written for this project, with no build step and no runtime
+dependency.
 

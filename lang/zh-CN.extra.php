@@ -122,8 +122,10 @@ return [
     'settings.label.search.mode' => '搜索模式',
 
     'settings.label.ui.layout'      => '界面布局',
+    'settings.label.ui.style'       => '外观风格',
     'settings.label.ui.theme_color' => '主题色',
     'settings.label.ui.dark_mode'   => '深色模式',
+    'settings.label.ui.motion'      => '灵动视效',
     'settings.label.ui.custom_css'  => '自定义 CSS',
     'settings.label.ui.custom_js'   => '自定义 JavaScript',
 
@@ -191,8 +193,10 @@ return [
     'settings.hint.search.mode' => 'simple 使用 LIKE；fts 使用 SQLite FTS5 或 MySQL FULLTEXT，需要重建索引。',
 
     'settings.hint.ui.layout'      => 'wiki 保持紧凑的侧边栏布局；docs 使用文档布局，导航栏更宽，并带本页目录。',
+    'settings.hint.ui.style'       => 'classic 为标准的平面界面；glass 使用半透明面板与柔和光晕背景（液态玻璃）。',
     'settings.hint.ui.theme_color' => '十六进制颜色，例如 #3b82f6。',
     'settings.hint.ui.dark_mode'   => 'auto 跟随操作系统的深色模式偏好。',
+    'settings.hint.ui.motion'      => '开启后加入入场、悬停与滚动动效；关闭时保持最朴素的界面，并始终尊重系统的「减少动态效果」设置。',
     'settings.hint.ui.custom_css'  => '注入到每页的 <head>。',
     'settings.hint.ui.custom_js'   => '注入到每页 </body> 之前。',
 
@@ -208,6 +212,8 @@ return [
     'settings.value.auto'      => '跟随系统',
     'settings.value.light'     => '浅色',
     'settings.value.dark'      => '深色',
+    'settings.value.classic'   => '经典',
+    'settings.value.glass'     => '液态玻璃',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

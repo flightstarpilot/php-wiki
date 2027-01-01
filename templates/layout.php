@@ -57,6 +57,7 @@ if ($uiLayout === 'docs' && !empty($docsToc)) {
 <?php endif; ?>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 <?= \Wiki\Services\ThemeService::head() ?>
+<?= \Wiki\Services\ThemeService::assets() ?>
 <link rel="stylesheet" href="<?= e(url('vendor/toastui/toastui-editor.min.css')) ?>">
 <style>
   .markdown-body h1{font-size:1.6rem;font-weight:700;margin:1.4rem 0 .8rem;}

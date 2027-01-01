@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => 'Режим поиска',
 
     'settings.label.ui.layout'      => 'Макет интерфейса',
+    'settings.label.ui.style'       => 'Стиль поверхностей',
     'settings.label.ui.theme_color' => 'Цвет темы',
     'settings.label.ui.dark_mode'   => 'Тёмная тема',
+    'settings.label.ui.motion'      => 'Эффекты движения',
     'settings.label.ui.custom_css'  => 'Пользовательский CSS',
     'settings.label.ui.custom_js'   => 'Пользовательский JavaScript',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple использует LIKE. fts использует SQLite FTS5 или MySQL FULLTEXT и требует перестроения индекса.',
 
     'settings.hint.ui.layout'      => 'wiki сохраняет компактный макет с боковой панелью. docs использует макет документации с более широкой колонкой навигации и оглавлением на странице.',
+    'settings.hint.ui.style'       => 'classic — стандартный плоский интерфейс; glass использует полупрозрачные панели на мягком фоне-авроре.',
     'settings.hint.ui.theme_color' => 'Цвет в HEX, например #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto следует настройке операционной системы.',
+    'settings.hint.ui.motion'      => 'Добавляет анимацию появления, наведения и прокрутки. Когда выключено, интерфейс остаётся максимально простым, а системная настройка «уменьшить движение» всегда учитывается.',
     'settings.hint.ui.custom_css'  => 'Вставляется в <head> каждой страницы.',
     'settings.hint.ui.custom_js'   => 'Вставляется перед </body> на каждой странице.',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => 'Авто',
     'settings.value.light'     => 'Светлая',
     'settings.value.dark'      => 'Тёмная',
+    'settings.value.classic'   => 'Классический',
+    'settings.value.glass'     => 'Жидкое стекло',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

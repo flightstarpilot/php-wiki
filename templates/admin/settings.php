@@ -35,6 +35,7 @@ $typeMap = [
     'attachment.s3_secret_key'  => 'password',
     'search.mode'               => 'choices:simple|fts',
     'ui.layout'                 => 'choices:wiki|docs',
+    'ui.style'                  => 'choices:classic|glass',
     'ui.dark_mode'              => 'choices:auto|light|dark',
     'ui.theme_color'            => 'color',
     'site.footer'               => 'textarea',

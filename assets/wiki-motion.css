@@ -1,0 +1,91 @@
+/*!
+ * wiki-motion.css — optional motion layer for php-wiki.
+ *
+ * Loaded only when the "motion" appearance switch is enabled; every rule is
+ * scoped to html[data-motion="1"], so with the switch off this file can be
+ * absent and the interface keeps its plain look.
+ *
+ * Timing tokens are adapted from xiaxia-motion-library
+ * (https://github.com/xiaxia-motion/xiaxia-motion-library), MIT License,
+ * Copyright (c) xiaxia-motion: spring stiffness 280–380 / damping 22–26,
+ * easeOutCubic, easeInOutCubic, easeOutQuart and the 0.982 press scale.
+ */
+
+html[data-motion="1"] {
+  --wx-ease-out: cubic-bezier(.215, .61, .355, 1);
+  --wx-ease-in-out: cubic-bezier(.645, .045, .355, 1);
+  --wx-spring: cubic-bezier(.34, 1.4, .64, 1);
+  --wx-fast: 140ms;
+  --wx-base: 220ms;
+  --wx-slow: 380ms;
+}
+
+/* Page entrance: a short ease-out rise, no overshoot. */
+@keyframes wx-page-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+html[data-motion="1"] body {
+  animation: wx-page-in var(--wx-slow) var(--wx-ease-out) both;
+}
+
+/* Sticky header gains a soft shadow once the page scrolls. */
+html[data-motion="1"] .site-header {
+  transition: box-shadow var(--wx-base) var(--wx-ease-out);
+}
+
+html[data-motion="1"] .site-header.wx-scrolled {
+  box-shadow: 0 12px 30px -24px rgba(15, 23, 42, .55);
+}
+
+/* Cards: gentle lift, only for cards that actually link somewhere. */
+html[data-motion="1"] .bg-white.rounded {
+  transition: transform var(--wx-base) var(--wx-ease-out),
+              box-shadow var(--wx-base) var(--wx-ease-out);
+}
+
+html[data-motion="1"] .bg-white.rounded:has(a):hover {
+  transform: translate3d(0, -2px, 0);
+  box-shadow: 0 24px 48px -32px rgba(15, 23, 42, .45);
+}
+
+/* Buttons: press feedback mirroring the 0.982 scale of the source demos. */
+html[data-motion="1"] button,
+html[data-motion="1"] a.bg-blue-600 {
+  transition: transform var(--wx-fast) var(--wx-ease-out),
+              background-color var(--wx-base) var(--wx-ease-out);
+}
+
+html[data-motion="1"] button:active,
+html[data-motion="1"] a.bg-blue-600:active {
+  transform: scale(.982);
+}
+
+/* Scroll reveal. The initial state is applied by wiki-motion.js together with
+   the reveal class, so content stays visible when the script never runs. */
+html[data-motion="1"] .wx-reveal {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition: opacity var(--wx-slow) var(--wx-ease-out),
+              transform var(--wx-slow) var(--wx-spring);
+}
+
+html[data-motion="1"] .wx-reveal.wx-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Reduced motion wins over every rule above. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="1"] *,
+  html[data-motion="1"] *::before,
+  html[data-motion="1"] *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+
+  html[data-motion="1"] body { animation: none; }
+  html[data-motion="1"] .wx-reveal { opacity: 1; transform: none; }
+}

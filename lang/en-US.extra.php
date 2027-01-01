@@ -122,8 +122,10 @@ return [
     'settings.label.search.mode' => 'Search mode',
 
     'settings.label.ui.layout'      => 'Interface layout',
+    'settings.label.ui.style'       => 'Surface style',
     'settings.label.ui.theme_color' => 'Theme color',
     'settings.label.ui.dark_mode'   => 'Dark mode',
+    'settings.label.ui.motion'      => 'Motion effects',
     'settings.label.ui.custom_css'  => 'Custom CSS',
     'settings.label.ui.custom_js'   => 'Custom JavaScript',
 
@@ -191,8 +193,10 @@ return [
     'settings.hint.search.mode' => 'simple uses LIKE. fts uses SQLite FTS5 or MySQL FULLTEXT and requires the index to be rebuilt.',
 
     'settings.hint.ui.layout'      => 'wiki keeps the compact sidebar layout. docs uses a documentation layout with a wider navigation column and an in-page table of contents.',
+    'settings.hint.ui.style'       => 'classic is the standard flat interface. glass adds translucent panels over a soft aurora backdrop.',
     'settings.hint.ui.theme_color' => 'Hex color, for example #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto follows the operating system preference.',
+    'settings.hint.ui.motion'      => 'Adds page, hover and scroll animations. Off keeps the plain interface; the system reduced-motion preference is always respected.',
     'settings.hint.ui.custom_css'  => 'Injected into the <head> of every page.',
     'settings.hint.ui.custom_js'   => 'Injected before </body> on every page.',
 
@@ -208,6 +212,8 @@ return [
     'settings.value.auto'      => 'Auto',
     'settings.value.light'     => 'Light',
     'settings.value.dark'      => 'Dark',
+    'settings.value.classic'   => 'Classic',
+    'settings.value.glass'     => 'Liquid glass',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

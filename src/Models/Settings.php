@@ -98,8 +98,10 @@ class Settings
             'search.mode' => 'simple',
 
             'ui.layout'      => 'wiki',
+            'ui.style'       => 'classic',
             'ui.theme_color' => '#3b82f6',
             'ui.dark_mode'   => 'auto',
+            'ui.motion'      => '0',
             'ui.custom_css'  => '',
             'ui.custom_js'   => '',
         ];

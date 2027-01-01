@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => 'Mode de recherche',
 
     'settings.label.ui.layout'      => 'Mise en page de l\'interface',
+    'settings.label.ui.style'       => 'Style de surface',
     'settings.label.ui.theme_color' => 'Couleur du thème',
     'settings.label.ui.dark_mode'   => 'Mode sombre',
+    'settings.label.ui.motion'      => 'Effets de mouvement',
     'settings.label.ui.custom_css'  => 'CSS personnalisé',
     'settings.label.ui.custom_js'   => 'JavaScript personnalisé',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple utilise LIKE. fts utilise SQLite FTS5 ou MySQL FULLTEXT et nécessite la reconstruction de l\'index.',
 
     'settings.hint.ui.layout'      => 'wiki conserve la mise en page compacte avec barre latérale. docs utilise une mise en page documentaire avec une colonne de navigation plus large et une table des matières dans la page.',
+    'settings.hint.ui.style'       => 'classic est l\'interface plate standard ; glass ajoute des panneaux translucides sur un fond aurora doux.',
     'settings.hint.ui.theme_color' => 'Couleur hexadécimale, par exemple #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto suit les préférences du système d\'exploitation.',
+    'settings.hint.ui.motion'      => 'Ajoute des animations d\'entrée, de survol et de défilement. Désactivé, l\'interface reste la plus sobre possible et la préférence système « réduire les animations » est toujours respectée.',
     'settings.hint.ui.custom_css'  => 'Injecté dans le <head> de chaque page.',
     'settings.hint.ui.custom_js'   => 'Injecté avant </body> sur chaque page.',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => 'Auto',
     'settings.value.light'     => 'Clair',
     'settings.value.dark'      => 'Sombre',
+    'settings.value.classic'   => 'Classique',
+    'settings.value.glass'     => 'Verre liquide',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

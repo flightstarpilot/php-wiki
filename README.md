@@ -75,9 +75,14 @@ No build step. No Composer. Upload the folder to any PHP host and it runs.
   sidebar) and `docs` (documentation layout with an in-page table of contents).
 - Toast UI Editor with Markdown and WYSIWYG modes.
 - Responsive layout.
-- Appearance controls: a configurable accent colour (`ui.theme_color`) and a
-  light/dark/auto mode (`ui.dark_mode`) that apply to the public site, the
+- Appearance controls: a configurable accent colour (`ui.theme_color`), a
+  light/dark/auto mode (`ui.dark_mode`) and a surface style (`ui.style`:
+  `classic` or `glass`, i.e. liquid glass) that apply to the public site, the
   sign-in screens and the admin panel.
+- Optional motion layer (`ui.motion`, off by default): page entrance, hover
+  and scroll animations. With the switch off the interface keeps its plain
+  look and loads no extra assets, and the system reduced-motion preference is
+  always honoured.
 - Clean URLs without `.php` suffixes.
 - Custom CSS, custom JavaScript, and footer HTML injection.
 

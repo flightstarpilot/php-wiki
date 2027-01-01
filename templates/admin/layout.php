@@ -24,6 +24,7 @@ $menu = [
 <title><?= e($pageTitle) ?> · <?= e(\Wiki\Models\Settings::get('site.name')) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 <?= \Wiki\Services\ThemeService::head() ?>
+<?= \Wiki\Services\ThemeService::assets() ?>
 </head>
 <body class="bg-slate-50 min-h-screen">
 <div class="flex min-h-screen">

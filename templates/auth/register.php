@@ -16,6 +16,7 @@ unset($_SESSION['flash_register_data']);
 <title><?= e($t('auth.register')) ?> · <?= e($siteName) ?></title>
 <script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 <?= \Wiki\Services\ThemeService::head() ?>
+<?= \Wiki\Services\ThemeService::assets() ?>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center">
 <form method="post" action="<?= e(url('register')) ?>" class="bg-white rounded shadow p-8 w-96 space-y-4">

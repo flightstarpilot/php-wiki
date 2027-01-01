@@ -6,11 +6,13 @@ namespace Wiki\Services;
 use Wiki\Models\Settings;
 
 /**
- * Appearance: accent colour and light/dark mode.
+ * Appearance: accent colour, surface style, light/dark mode and motion.
  *
- * Driven by two settings:
+ * Driven by four settings:
  *   ui.theme_color  accent colour, hex (#rgb or #rrggbb)
  *   ui.dark_mode    auto | light | dark
+ *   ui.style        classic | glass
+ *   ui.motion       on/off, opt-in motion layer
  *
  * Instead of rewriting every template the service emits a single <style>
  * block that re-points the colour utilities the templates already use at CSS
@@ -18,6 +20,10 @@ use Wiki\Models\Settings;
  * default look is unchanged; the dark palette is applied either by a `dark`
  * class on <html> (explicit mode) or by a prefers-color-scheme media query
  * (auto), which keeps working without JavaScript.
+ *
+ * `classic` is the plain surface style; `glass` only overrides the surface
+ * variables with translucent values and adds the backdrop rules, so both
+ * styles share one palette and one set of utility overrides.
  */
 class ThemeService
 {
@@ -25,6 +31,9 @@ class ThemeService
 
     /** @var array<int,string> */
     private const MODES = ['auto', 'light', 'dark'];
+
+    /** @var array<int,string> */
+    private const STYLES = ['classic', 'glass'];
 
     /** Accent colour, always a valid lowercase #rrggbb value. */
     public static function accent(): string
@@ -58,14 +67,58 @@ class ThemeService
         return in_array($mode, self::MODES, true) ? $mode : 'auto';
     }
 
+    /** Surface style: classic (default) or glass. */
+    public static function style(): string
+    {
+        $style = (string)Settings::get('ui.style', 'classic');
+        return in_array($style, self::STYLES, true) ? $style : 'classic';
+    }
+
+    /** Coerce form input into a known surface style. */
+    public static function normalizeStyle(string $value): string
+    {
+        $value = strtolower(trim($value));
+        return in_array($value, self::STYLES, true) ? $value : 'classic';
+    }
+
+    /** Whether the opt-in motion layer is enabled. */
+    public static function motion(): bool
+    {
+        return Settings::getBool('ui.motion');
+    }
+
     /** Attributes to add to the <html> tag. */
     public static function htmlAttributes(): string
     {
-        return match (self::mode()) {
+        $attrs = match (self::mode()) {
             'dark'  => ' class="dark"',
             'auto'  => ' data-dark-mode="auto"',
             default => '',
         };
+
+        // Only emitted when enabled, so the default markup stays minimal.
+        if (self::style() === 'glass') {
+            $attrs .= ' data-style="glass"';
+        }
+        if (self::motion()) {
+            $attrs .= ' data-motion="1"';
+        }
+
+        return $attrs;
+    }
+
+    /**
+     * Optional motion layer. Nothing is emitted while the switch is off, so
+     * the default pages keep their exact look and weight.
+     */
+    public static function assets(): string
+    {
+        if (!self::motion()) {
+            return '';
+        }
+
+        return '<link rel="stylesheet" href="' . e(url('assets/wiki-motion.css')) . '">' . "\n"
+             . '<script src="' . e(url('assets/wiki-motion.js')) . '" defer></script>' . "\n";
     }
 
     /**
@@ -138,7 +191,21 @@ CSS;
               . "html[data-dark-mode=\"auto\"]{color-scheme:dark}\n"
               . $autoExtra
               . "}\n";
+
+        if (self::style() === 'glass') {
+            $css .= self::declare('html[data-style="glass"]', self::glassPalette($accent, false));
+            $css .= self::declare('html.dark[data-style="glass"]', self::glassPalette($accent, true));
+            $css .= "@media (prefers-color-scheme:dark){\n"
+                  . self::declare('html[data-dark-mode="auto"][data-style="glass"]', self::glassPalette($accent, true))
+                  . "}\n";
+        }
+
         $css .= $intro . "\n";
+
+        if (self::style() === 'glass') {
+            $css .= self::glassRules() . "\n";
+        }
+
         $css .= "</style>\n";
 
         return $css;
@@ -152,6 +219,89 @@ CSS;
             $out .= '--' . $name . ':' . $value . ';';
         }
         return $out . "}\n";
+    }
+
+    /**
+     * Surface overrides for the `glass` style: translucent cards over an
+     * aurora backdrop. Only the values that differ from the solid palette are
+     * listed, everything else cascades from :root.
+     */
+    private static function glassPalette(string $accent, bool $dark): array
+    {
+        if (!$dark) {
+            return [
+                'wiki-bg'            => '#d9e4fb',
+                'wiki-surface'       => 'rgba(255,255,255,.48)',
+                'wiki-surface-2'     => 'rgba(255,255,255,.32)',
+                'wiki-surface-3'     => 'rgba(255,255,255,.24)',
+                'wiki-inverse'       => 'rgba(15,23,42,.88)',
+                'wiki-border'        => 'rgba(255,255,255,.66)',
+                'wiki-border-strong' => 'rgba(100,116,139,.34)',
+                'wiki-accent-soft'   => self::rgba($accent, 0.14),
+                'wiki-accent-softer' => self::rgba($accent, 0.07),
+                'wiki-glass-edge'    => 'rgba(255,255,255,.70)',
+                'wiki-glass-inset'   => 'rgba(255,255,255,.80)',
+                'wiki-glass-shadow'  => 'rgba(15,23,42,.24)',
+                'wiki-glass-wash'    => 'rgba(255,255,255,.30)',
+                'wiki-glass-a'       => self::rgba($accent, 0.55),
+                'wiki-glass-b'       => 'rgba(56,189,248,.40)',
+                'wiki-glass-c'       => 'rgba(168,85,247,.34)',
+                'wiki-glass-base-1'  => self::mix($accent, '#ffffff', 0.70),
+                'wiki-glass-base-2'  => self::mix($accent, '#ffffff', 0.90),
+                'wiki-glass-base-3'  => '#f0e8ff',
+            ];
+        }
+
+        return [
+            'wiki-bg'            => '#070c18',
+            'wiki-surface'       => 'rgba(35,49,73,.50)',
+            'wiki-surface-2'     => 'rgba(48,63,90,.42)',
+            'wiki-surface-3'     => 'rgba(64,80,110,.36)',
+            'wiki-inverse'       => 'rgba(4,9,20,.82)',
+            'wiki-border'        => 'rgba(148,163,184,.20)',
+            'wiki-border-strong' => 'rgba(148,163,184,.32)',
+            'wiki-code-bg'       => 'rgba(20,32,52,.55)',
+            'wiki-accent-soft'   => self::rgba($accent, 0.18),
+            'wiki-accent-softer' => self::rgba($accent, 0.10),
+            'wiki-glass-edge'    => 'rgba(255,255,255,.12)',
+            'wiki-glass-inset'   => 'rgba(255,255,255,.10)',
+            'wiki-glass-shadow'  => 'rgba(0,0,0,.55)',
+            'wiki-glass-wash'    => 'rgba(8,14,28,.40)',
+            'wiki-glass-a'       => self::rgba($accent, 0.50),
+            'wiki-glass-b'       => 'rgba(56,189,248,.30)',
+            'wiki-glass-c'       => 'rgba(168,85,247,.28)',
+            'wiki-glass-base-1'  => '#0b1428',
+            'wiki-glass-base-2'  => '#0d1830',
+            'wiki-glass-base-3'  => '#161031',
+        ];
+    }
+
+    /**
+     * Extra rules for the glass style. They are scheme-agnostic: every colour
+     * comes from a --wiki-glass-* variable, so the light, dark and auto
+     * variants only differ in the palette blocks above.
+     */
+    private static function glassRules(): string
+    {
+        return <<<'CSS'
+html[data-style="glass"] body{background-color:var(--wiki-bg)!important;background-image:radial-gradient(46rem 40rem at 6% -8%,var(--wiki-glass-a),transparent 68%),radial-gradient(44rem 36rem at 100% 2%,var(--wiki-glass-b),transparent 66%),radial-gradient(40rem 32rem at 60% 112%,var(--wiki-glass-c),transparent 68%),linear-gradient(160deg,var(--wiki-glass-base-1) 0%,var(--wiki-glass-base-2) 52%,var(--wiki-glass-base-3) 100%);background-repeat:no-repeat;background-attachment:fixed}
+html[data-style="glass"] .bg-slate-50{background-color:var(--wiki-glass-wash)!important}
+html[data-style="glass"] .bg-white{border-color:var(--wiki-glass-edge)!important;box-shadow:0 18px 42px -26px var(--wiki-glass-shadow),inset 0 1px 0 var(--wiki-glass-inset)}
+html[data-style="glass"] .bg-white,html[data-style="glass"] .bg-slate-100{-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+html[data-style="glass"] .bg-slate-900{-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+html[data-style="glass"] input:not([type=checkbox]):not([type=radio]):not([type=color]),html[data-style="glass"] textarea,html[data-style="glass"] select{border-color:var(--wiki-glass-edge)!important;box-shadow:inset 0 1px 0 var(--wiki-glass-inset)}
+html[data-style="glass"] .bg-blue-600{box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 22px -12px var(--wiki-glass-shadow)}
+html[data-style="glass"] .markdown-body pre{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 40px -28px var(--wiki-glass-shadow)}
+@media (prefers-reduced-transparency:reduce){html[data-style="glass"] .bg-white,html[data-style="glass"] .bg-slate-100,html[data-style="glass"] .bg-slate-900{-webkit-backdrop-filter:none;backdrop-filter:none}}
+CSS;
+    }
+
+    /** rgba() string for a hex colour; used by the glass layers. */
+    private static function rgba(string $hex, float $alpha): string
+    {
+        [$r, $g, $b] = self::toRgb($hex);
+
+        return sprintf('rgba(%d,%d,%d,%.2f)', $r, $g, $b, $alpha);
     }
 
     /**

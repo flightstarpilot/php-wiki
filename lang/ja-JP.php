@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => '検索モード',
 
     'settings.label.ui.layout'      => '画面レイアウト',
+    'settings.label.ui.style'       => '表示スタイル',
     'settings.label.ui.theme_color' => 'テーマカラー',
     'settings.label.ui.dark_mode'   => 'ダークモード',
+    'settings.label.ui.motion'      => 'モーション効果',
     'settings.label.ui.custom_css'  => 'カスタム CSS',
     'settings.label.ui.custom_js'   => 'カスタム JavaScript',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple は LIKE を使用します。fts は SQLite FTS5 または MySQL FULLTEXT を使用し、インデックスの再構築が必要です。',
 
     'settings.hint.ui.layout'      => 'wiki はコンパクトなサイドバーレイアウトを維持します。docs はより広いナビゲーション列とページ内目次を備えたドキュメント向けレイアウトです。',
+    'settings.hint.ui.style'       => 'classic は標準のフラットな画面、glass は半透明パネルと柔らかな光のにじみを使うリキッドグラス表示です。',
     'settings.hint.ui.theme_color' => '16 進数のカラーコード（例: #3b82f6）。',
     'settings.hint.ui.dark_mode'   => 'auto は OS の設定に従います。',
+    'settings.hint.ui.motion'      => '表示時のフェードイン、ホバー、スクロールのアニメーションを追加します。オフのときは素朴な見た目のままで、OS の「視差効果を減らす」設定を常に尊重します。',
     'settings.hint.ui.custom_css'  => 'すべてのページの <head> に挿入されます。',
     'settings.hint.ui.custom_js'   => 'すべてのページの </body> の前に挿入されます。',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => '自動',
     'settings.value.light'     => 'ライト',
     'settings.value.dark'      => 'ダーク',
+    'settings.value.classic'   => 'クラシック',
+    'settings.value.glass'     => 'リキッドグラス',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

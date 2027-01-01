@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => 'Suchmodus',
 
     'settings.label.ui.layout'      => 'Layout der Oberfläche',
+    'settings.label.ui.style'       => 'Oberflächenstil',
     'settings.label.ui.theme_color' => 'Themenfarbe',
     'settings.label.ui.dark_mode'   => 'Dunkelmodus',
+    'settings.label.ui.motion'      => 'Bewegungseffekte',
     'settings.label.ui.custom_css'  => 'Eigenes CSS',
     'settings.label.ui.custom_js'   => 'Eigenes JavaScript',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple verwendet LIKE. fts verwendet SQLite FTS5 oder MySQL FULLTEXT und erfordert einen neu aufgebauten Index.',
 
     'settings.hint.ui.layout'      => 'wiki behält das kompakte Sidebar-Layout. docs verwendet ein Dokumentationslayout mit breiterer Navigationsspalte und einem Inhaltsverzeichnis auf der Seite.',
+    'settings.hint.ui.style'       => 'classic ist die flache Standardoberfläche; glass nutzt halbtransparente Panels auf einem weichen Aurora-Hintergrund.',
     'settings.hint.ui.theme_color' => 'Hex-Farbe, zum Beispiel #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto folgt der Einstellung des Betriebssystems.',
+    'settings.hint.ui.motion'      => 'Fügt Animationen beim Laden, bei Hover und beim Scrollen hinzu. Aus bleibt die Oberfläche schlicht; die Systemeinstellung „Bewegung reduzieren“ wird immer beachtet.',
     'settings.hint.ui.custom_css'  => 'Wird in den <head> jeder Seite eingefügt.',
     'settings.hint.ui.custom_js'   => 'Wird auf jeder Seite vor </body> eingefügt.',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => 'Automatisch',
     'settings.value.light'     => 'Hell',
     'settings.value.dark'      => 'Dunkel',
+    'settings.value.classic'   => 'Klassisch',
+    'settings.value.glass'     => 'Flüssigglas',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => 'Modo de búsqueda',
 
     'settings.label.ui.layout'      => 'Diseño de la interfaz',
+    'settings.label.ui.style'       => 'Estilo de superficie',
     'settings.label.ui.theme_color' => 'Color del tema',
     'settings.label.ui.dark_mode'   => 'Modo oscuro',
+    'settings.label.ui.motion'      => 'Efectos de movimiento',
     'settings.label.ui.custom_css'  => 'CSS personalizado',
     'settings.label.ui.custom_js'   => 'JavaScript personalizado',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple usa LIKE. fts usa FTS5 de SQLite o FULLTEXT de MySQL y requiere reconstruir el índice.',
 
     'settings.hint.ui.layout'      => 'wiki mantiene el diseño compacto con barra lateral. docs usa un diseño de documentación con una columna de navegación más ancha y un índice dentro de la página.',
+    'settings.hint.ui.style'       => 'classic es la interfaz plana estándar; glass usa paneles translúcidos sobre un fondo aurora suave.',
     'settings.hint.ui.theme_color' => 'Color hexadecimal, por ejemplo #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto sigue la preferencia del sistema operativo.',
+    'settings.hint.ui.motion'      => 'Añade animaciones de entrada, al pasar el cursor y al desplazarse. Desactivado mantiene la interfaz más sobria y siempre se respeta la preferencia del sistema «reducir movimiento».',
     'settings.hint.ui.custom_css'  => 'Se inserta en el <head> de todas las páginas.',
     'settings.hint.ui.custom_js'   => 'Se inserta antes de </body> en todas las páginas.',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => 'Auto',
     'settings.value.light'     => 'Claro',
     'settings.value.dark'      => 'Oscuro',
+    'settings.value.classic'   => 'Clásico',
+    'settings.value.glass'     => 'Cristal líquido',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

@@ -431,8 +431,10 @@ return [
     'settings.label.search.mode' => '검색 모드',
 
     'settings.label.ui.layout'      => '인터페이스 레이아웃',
+    'settings.label.ui.style'       => '표면 스타일',
     'settings.label.ui.theme_color' => '테마 색상',
     'settings.label.ui.dark_mode'   => '다크 모드',
+    'settings.label.ui.motion'      => '모션 효과',
     'settings.label.ui.custom_css'  => '사용자 CSS',
     'settings.label.ui.custom_js'   => '사용자 JavaScript',
 
@@ -500,8 +502,10 @@ return [
     'settings.hint.search.mode' => 'simple은 LIKE를 사용합니다. fts는 SQLite FTS5 또는 MySQL FULLTEXT를 사용하며 인덱스를 재구축해야 합니다.',
 
     'settings.hint.ui.layout'      => 'wiki는 간결한 사이드바 레이아웃을 유지합니다. docs는 더 넓은 탐색 열과 페이지 내 목차가 있는 문서 레이아웃을 사용합니다.',
+    'settings.hint.ui.style'       => 'classic은 기본 평면 인터페이스이고, glass는 반투명 패널과 부드러운 빛 번짐을 사용하는 리퀴드 글래스 스타일입니다.',
     'settings.hint.ui.theme_color' => '16진수 색상입니다. 예: #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto는 운영 체제 설정을 따릅니다.',
+    'settings.hint.ui.motion'      => '페이지 진입, 호버, 스크롤 애니메이션을 추가합니다. 끄면 가장 단순한 화면을 유지하며, 운영 체제의 "동작 줄이기" 설정을 항상 존중합니다.',
     'settings.hint.ui.custom_css'  => '모든 페이지의 <head>에 삽입됩니다.',
     'settings.hint.ui.custom_js'   => '모든 페이지의 </body> 앞에 삽입됩니다.',
 
@@ -517,6 +521,8 @@ return [
     'settings.value.auto'      => '자동',
     'settings.value.light'     => '라이트',
     'settings.value.dark'      => '다크',
+    'settings.value.classic'   => '클래식',
+    'settings.value.glass'     => '리퀴드 글래스',
     'settings.value.ssl'       => 'SSL',
     'settings.value.tls'       => 'STARTTLS',
     'settings.value.smtp'      => 'SMTP',

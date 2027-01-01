@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `ui.style` surface style: `classic` (flat, the previous look and the
+  default) or `glass` (liquid glass). Glass keeps the same palette and simply
+  swaps the surface variables for translucent layers, then adds a backdrop
+  blur, an inner highlight, a soft edge glow and an accent-tinted aurora
+  backdrop. It works with the accent colour, all three dark-mode values and
+  both layouts, and falls back to translucent surfaces where
+  `backdrop-filter` is unsupported.
+- `ui.motion` motion switch, off by default. When enabled, `<html>` gets
+  `data-motion="1"` and `assets/wiki-motion.css` + `assets/wiki-motion.js` are
+  loaded for page entrance, hover lift, press feedback, scroll reveal and
+  header elevation. With the switch off no markup and no assets are added, so
+  the interface keeps its plain look. Both files are scoped to
+  `html[data-motion="1"]`, honour `prefers-reduced-motion`, and the reveal
+  classes are added by the script only, so content never depends on it.
+  Timing tokens and the glass highlight recipe are adapted from
+  [xiaxia-motion-library](https://github.com/xiaxia-motion/xiaxia-motion-library)
+  (MIT).
 - `ui.theme_color` and `ui.dark_mode` are now real appearance controls. Both
   settings previously existed in the settings table and the admin form but
   nothing read them. `ThemeService` validates the accent colour, derives
@@ -30,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The appearance settings gained two options, and all eight language packs
+  carry their labels, hints and choice values (`settings.*.ui.style`,
+  `settings.*.ui.motion`, `settings.value.classic`, `settings.value.glass`).
 - Every user-facing string in the admin panel now comes from the language
   packs: controller flash messages, validation errors, login errors, role and
   status labels, the mail test message and the timezone "Other" group were
