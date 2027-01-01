@@ -170,4 +170,5 @@ ob_start();
 
 <?php
 $content = ob_get_clean();
+$docsToc = true;
 require WIKI_ROOT . '/templates/layout.php';

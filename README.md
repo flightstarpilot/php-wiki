@@ -70,7 +70,9 @@ No build step. No Composer. Upload the folder to any PHP host and it runs.
 
 ### Interface
 
-- Eight built-in UI languages auto-detected from the browser.
+- Eight built-in UI languages auto-detected from the browser, all fully translated.
+- Two interface layouts selectable in the admin panel: `wiki` (compact
+  sidebar) and `docs` (documentation layout with an in-page table of contents).
 - Toast UI Editor with Markdown and WYSIWYG modes.
 - Responsive layout, light and dark themes.
 - Clean URLs without `.php` suffixes.

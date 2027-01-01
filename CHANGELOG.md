@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Two interface layouts, selected with the new `ui.layout` setting:
+  `wiki` (compact sidebar, the previous look and the default) and `docs`
+  (documentation layout with a persistent navigation rail, a narrower reading
+  column and an in-page table of contents built from `h2`/`h3` headings).
+- `TocService` for extracting headings and stamping stable anchors on
+  rendered Markdown.
+- Shared site header partial so both layouts render identical header chrome.
+
+### Changed
+
+- The public interface is now rendered by `templates/layouts/wiki.php` or
+  `templates/layouts/docs.php`; `templates/layout.php` prepares the shared
+  context and picks the shell.
+- The Japanese, Korean, French, German, Spanish and Russian UI packs are now
+  complete: every one of the 558 interface strings is translated instead of
+  silently falling back to English.
+
+### Fixed
+
+- Fresh installations failed with "Call to a member function driver() on
+  null": the installer created the starter home page before initializing
+  `SearchService`, so the page write crashed on the search index call.
+- The installer, the admin login screen, the 404 page, and the 403 pages of
+  the page/issue/proposal controllers loaded Tailwind from
+  `cdn.tailwindcss.com` instead of the bundled `assets/tailwind.min.js`,
+  which broke styling on offline and air-gapped installs.
+
 ## [0.2.0] - 2026-10-11
 
 Everything below ships in the first public release. It is listed as a single

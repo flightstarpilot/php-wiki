@@ -155,7 +155,7 @@ class IssueController
         $lang = e(I18nService::current());
         $msg  = e(I18nService::t('error.forbidden'));
         echo '<!doctype html><html lang="' . $lang . '"><head><meta charset="utf-8">'
-           . '<title>403</title><script src="https://cdn.tailwindcss.com"></script></head><body>'
+           . '<title>403</title><script src="' . e(url('assets/tailwind.min.js')) . '"></script></head><body>'
            . '<div class="max-w-lg mx-auto mt-24 text-center font-sans">'
            . '<h1 class="text-5xl font-bold text-slate-800">403</h1>'
            . '<p class="mt-4 text-slate-500">' . $msg . '</p></div></body></html>';

@@ -1,4 +1,17 @@
 <?php
+/**
+ * Shared page shell.
+ *
+ * Prepares everything both interface layouts need, then delegates the actual
+ * markup to templates/layouts/{wiki,docs}.php based on the ui.layout setting:
+ *
+ *   wiki  - compact sidebar layout (default)
+ *   docs  - documentation layout with a wide navigation column and an
+ *           in-page table of contents
+ *
+ * Callers may set $docsToc = true to enable the table of contents; it is only
+ * rendered by the docs layout.
+ */
 $siteName    = \Wiki\Models\Settings::get('site.name');
 $user        = \Wiki\Auth\Auth::user();
 $tree        = \Wiki\Services\TreeService::build();
@@ -21,6 +34,14 @@ $hideLogo   = \Wiki\Models\Settings::getBool('site.hide_logo');
 $customCss  = (string)\Wiki\Models\Settings::get('ui.custom_css', '');
 $customJs   = (string)\Wiki\Models\Settings::get('ui.custom_js', '');
 $footerHtml = (string)\Wiki\Models\Settings::get('site.footer', '');
+
+$uiLayout = (string)\Wiki\Models\Settings::get('ui.layout', 'wiki');
+if (!in_array($uiLayout, ['wiki', 'docs'], true)) $uiLayout = 'wiki';
+
+$toc = [];
+if ($uiLayout === 'docs' && !empty($docsToc)) {
+    ['html' => $content, 'items' => $toc] = \Wiki\Services\TocService::scan((string)$content);
+}
 ?>
 <!doctype html>
 <html lang="<?= e($curLang) ?>">
@@ -52,125 +73,34 @@ $footerHtml = (string)\Wiki\Models\Settings::get('site.footer', '');
   .markdown-body th,.markdown-body td{border:1px solid #e2e8f0;padding:6px 10px;}
   .markdown-body img{max-width:100%;border-radius:6px;}
   .markdown-body mark{background:#fef08a;padding:0 2px;border-radius:2px;}
+  <?php if ($uiLayout === 'docs'): ?>
+  /* Documentation layout: flat surfaces, a wider navigation rail and
+     headings that scroll clear of the sticky header. */
+  html{scroll-behavior:smooth;}
+  .layout-docs .site-header-inner{max-width:100rem;}
+  .layout-docs .markdown-body{font-size:1rem;line-height:1.8;}
+  .layout-docs .markdown-body h1{font-size:2rem;letter-spacing:-.02em;margin:0 0 1rem;}
+  .layout-docs .markdown-body h2{font-size:1.45rem;border-bottom:1px solid #e2e8f0;padding-bottom:.35rem;margin:2rem 0 .75rem;scroll-margin-top:5rem;}
+  .layout-docs .markdown-body h3{font-size:1.15rem;margin:1.5rem 0 .5rem;scroll-margin-top:5rem;}
+  .layout-docs .markdown-body p{line-height:1.8;margin:.75rem 0;}
+  .layout-docs .markdown-body a{text-decoration:none;border-bottom:1px solid rgba(37,99,235,.35);}
+  .layout-docs .markdown-body a:hover{border-bottom-color:#2563eb;}
+  .layout-docs .docs-main .bg-white{background-color:transparent;}
+  .layout-docs .docs-main .shadow{box-shadow:none;}
+  .layout-docs .docs-main > article > header{padding:0 0 1rem;}
+  .layout-docs .docs-main > article > header h1{font-size:2rem;letter-spacing:-.02em;}
+  .layout-docs .docs-sidebar a{text-decoration:none;}
+  <?php endif; ?>
 </style>
 <?php if ($customCss !== ''): ?>
 <style><?= $customCss ?></style>
 <?php endif; ?>
 </head>
-<body class="bg-slate-50 min-h-screen">
-<header class="bg-white border-b sticky top-0 z-20">
-  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
-    <a href="<?= e(url('')) ?>" class="flex items-center gap-2 text-lg font-bold shrink-0">
-      <?php if (!$hideLogo): ?>
-        <?php if ($logo !== ''): ?>
-          <?php if (str_starts_with($logo, '<svg') || str_starts_with($logo, '<img')): ?>
-            <?= $logo ?>
-          <?php else: ?>
-            <img src="<?= e($logo) ?>" alt="" class="w-6 h-6">
-          <?php endif; ?>
-        <?php else: ?>
-          <img src="<?= e(url('assets/wiki-logo.svg')) ?>" alt="" class="w-8 h-8">
-        <?php endif; ?>
-      <?php endif; ?>
-      <span><?= e($siteName) ?></span>
-    </a>
-
-    <nav class="hidden md:flex items-center gap-1 text-sm">
-      <?php if ($featureIssues): ?>
-        <a href="<?= e(url('issues')) ?>" class="flex items-center gap-1 px-2 py-1 rounded text-slate-600 hover:bg-slate-100">
-          <?= icon('alert', 'w-4 h-4') ?><span><?= e($t('nav.issues')) ?></span>
-          <?php if ($openIssues > 0): ?><span class="text-xs bg-slate-200 text-slate-600 px-1.5 rounded"><?= (int)$openIssues ?></span><?php endif; ?>
-        </a>
-      <?php endif; ?>
-      <?php if ($featureProposals): ?>
-        <a href="<?= e(url('proposals')) ?>" class="flex items-center gap-1 px-2 py-1 rounded text-slate-600 hover:bg-slate-100">
-          <?= icon('compare', 'w-4 h-4') ?><span><?= e($t('nav.proposals')) ?></span>
-          <?php if ($openProposals > 0): ?><span class="text-xs bg-slate-200 text-slate-600 px-1.5 rounded"><?= (int)$openProposals ?></span><?php endif; ?>
-        </a>
-      <?php endif; ?>
-      <?php if ($featureTags): ?>
-        <a href="<?= e(url('tags')) ?>" class="flex items-center gap-1 px-2 py-1 rounded text-slate-600 hover:bg-slate-100">
-          <?= icon('file', 'w-4 h-4') ?><span><?= e($t('nav.tags')) ?></span>
-        </a>
-      <?php endif; ?>
-    </nav>
-
-    <div class="ml-auto flex items-center gap-3 text-sm">
-      <?php if ($featureSearch): ?>
-        <form method="get" action="<?= e(url('search')) ?>" class="hidden sm:flex items-center">
-          <input name="q" placeholder="<?= e($t('search.placeholder')) ?>"
-                 class="border rounded-l px-2 py-1 text-sm w-40 focus:w-56 transition-all">
-          <button class="border border-l-0 rounded-r px-2 py-1 text-slate-500 hover:bg-slate-100">
-            <?= icon('search', 'w-4 h-4') ?>
-          </button>
-        </form>
-      <?php endif; ?>
-
-      <?php if (\Wiki\Auth\Auth::isEditor()): ?>
-        <a href="<?= e(url('new')) ?>" class="flex items-center gap-1 text-blue-600 hover:underline">
-          <?= icon('plus', 'w-4 h-4') ?><span class="hidden sm:inline"><?= e($t('nav.new')) ?></span>
-        </a>
-      <?php endif; ?>
-
-      <?php /* Language switcher: the pt-1 bridge keeps hover alive across the gap */ ?>
-      <div class="relative group">
-        <button type="button" class="flex items-center gap-1 text-slate-500 hover:text-slate-900">
-          <?= icon('globe', 'w-4 h-4') ?><span><?= e($curLang) ?></span>
-        </button>
-        <div class="hidden group-hover:block absolute right-0 top-full pt-1 min-w-[140px] z-30">
-          <div class="bg-white border rounded shadow-lg py-1">
-            <?php foreach ($uiLangs as $lc): ?>
-              <a href="<?= e(url('ui/' . $lc)) ?>"
-                 class="block px-3 py-1 text-sm hover:bg-slate-100 <?= $lc === $curLang ? 'text-blue-600 font-medium' : 'text-slate-700' ?>">
-                <?= e($lc) ?>
-              </a>
-            <?php endforeach; ?>
-          </div>
-        </div>
-      </div>
-
-      <?php if ($user): ?>
-        <div class="relative group">
-          <button type="button" class="flex items-center gap-1 text-slate-600 hover:text-slate-900">
-            <?= icon('user', 'w-4 h-4') ?><span><?= e($user['display_name'] ?: $user['username']) ?></span>
-          </button>
-          <div class="hidden group-hover:block absolute right-0 top-full pt-1 min-w-[160px] z-30">
-            <div class="bg-white border rounded shadow-lg py-1">
-              <a href="<?= e(url('profile')) ?>" class="block px-3 py-1 text-sm hover:bg-slate-100">
-                <?= e($t('nav.profile')) ?>
-              </a>
-              <?php if (\Wiki\Auth\Auth::isAdmin()): ?>
-                <a href="<?= e(url('admin')) ?>" class="block px-3 py-1 text-sm hover:bg-slate-100">
-                  <?= e($t('nav.admin')) ?>
-                </a>
-              <?php endif; ?>
-              <a href="<?= e(url('logout')) ?>" class="block px-3 py-1 text-sm hover:bg-slate-100 text-red-600">
-                <?= e($t('nav.logout')) ?>
-              </a>
-            </div>
-          </div>
-        </div>
-      <?php else: ?>
-        <a href="<?= e(url('login')) ?>" class="text-slate-500 hover:text-slate-900"><?= e($t('nav.login')) ?></a>
-      <?php endif; ?>
-    </div>
-  </div>
-</header>
-
-<div class="max-w-7xl mx-auto px-4 py-6 flex gap-6">
-  <aside class="w-64 shrink-0 hidden md:block">
-    <div class="bg-white rounded shadow p-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-auto">
-      <div class="text-xs uppercase text-slate-400 mb-2 px-2"><?= e($t('nav.tree')) ?></div>
-      <?= \Wiki\Services\TreeService::render($tree, $currentSlug) ?>
-    </div>
-  </aside>
-  <main class="flex-1 min-w-0">
-    <?= $content ?>
-  </main>
-</div>
+<body class="<?= $uiLayout === 'docs' ? 'layout-docs bg-white' : 'layout-wiki bg-slate-50' ?> min-h-screen">
+<?php require WIKI_ROOT . '/templates/layouts/' . $uiLayout . '.php'; ?>
 
 <?php if ($footerHtml !== ''): ?>
-<footer class="mt-8 py-4 text-center text-xs text-slate-400">
+<footer class="mt-8 py-4 text-center text-xs text-slate-400<?= $uiLayout === 'docs' ? ' border-t border-slate-200' : '' ?>">
   <?= $footerHtml ?>
 </footer>
 <?php endif; ?>

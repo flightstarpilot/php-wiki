@@ -34,6 +34,7 @@ $typeMap = [
     'attachment.driver'         => 'choices:local|s3',
     'attachment.s3_secret_key'  => 'password',
     'search.mode'               => 'choices:simple|fts',
+    'ui.layout'                 => 'choices:wiki|docs',
     'ui.dark_mode'              => 'choices:auto|light|dark',
     'site.footer'               => 'textarea',
     'seo.404_content'           => 'textarea',

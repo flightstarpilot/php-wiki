@@ -8,7 +8,7 @@ $siteName = \Wiki\Models\Settings::get('site.name');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($t('auth.login')) ?> · <?= e($siteName) ?></title>
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 </head>
 <body class="bg-slate-100 min-h-screen flex items-center justify-center">
 <form method="post" action="<?= e(url('admin/login')) ?>" class="bg-white rounded shadow p-8 w-80 space-y-4">

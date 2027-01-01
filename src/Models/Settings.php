@@ -97,6 +97,7 @@ class Settings
 
             'search.mode' => 'simple',
 
+            'ui.layout'      => 'wiki',
             'ui.theme_color' => '#3b82f6',
             'ui.dark_mode'   => 'auto',
             'ui.custom_css'  => '',

@@ -33,9 +33,19 @@ A short tour of how the code is put together.
        - renders a template
        |
        v
-    templates/*
-       - produces HTML
+    templates/*         - produces HTML
        - requires templates/layout.php for the surrounding chrome
+
+`templates/layout.php` prepares the shared page context (site settings, user,
+navigation tree, translation helper) and then loads one of the interface
+shells from `templates/layouts/`:
+
+    templates/layouts/wiki.php   - sidebar layout (ui.layout = wiki)
+    templates/layouts/docs.php   - documentation layout (ui.layout = docs)
+
+Shared chrome lives in `templates/partials/` (for example `site-header.php`,
+used by both shells), so the two layouts differ only in structure and never
+duplicate header markup.
 
 ## Directory responsibilities
 
@@ -46,6 +56,8 @@ A short tour of how the code is put together.
     src/Models/         Data access objects
     src/Services/       Cross-cutting services (search, mail, markdown, ...)
     templates/          PHP templates
+    templates/layouts/  Interface shells selected by ui.layout (wiki, docs)
+    templates/partials/ Shared template fragments (site header)
     templates/admin/    Admin panel templates
     templates/auth/     Login, registration, password reset
 

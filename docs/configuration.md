@@ -159,9 +159,22 @@ Each of the following is `0` or `1`.
 
 ### Appearance
 
-| Key               | Description                              |
-| ----------------- | ---------------------------------------- |
-| `ui.theme_color`  | Primary color as a hex value.            |
-| `ui.dark_mode`    | `auto`, `light`, or `dark`.              |
-| `ui.custom_css`   | Raw CSS injected into every page.        |
-| `ui.custom_js`    | Raw JavaScript injected into every page. |
+| Key               | Description                                                        |
+| ----------------- | ------------------------------------------------------------------ |
+| `ui.layout`       | `wiki` (sidebar layout, default) or `docs` (documentation layout). |
+| `ui.theme_color`  | Primary color as a hex value.                                      |
+| `ui.dark_mode`    | `auto`, `light`, or `dark`.                                        |
+| `ui.custom_css`   | Raw CSS injected into every page.                                  |
+| `ui.custom_js`    | Raw JavaScript injected into every page.                           |
+
+`ui.layout` switches the public interface between two shells that share the
+same header, navigation tree and page templates:
+
+- `wiki` - compact layout: 7-column grid, left navigation card, wide content
+  column. This is the historical look and the default.
+- `docs` - documentation layout: full-width header, persistent navigation
+  rail, a narrower reading column and an in-page table of contents built from
+  the `h2`/`h3` headings of the rendered page. The table of contents only
+  appears on page views and only when the page has headings.
+
+The admin panel is not affected: it always uses its own dark sidebar layout.

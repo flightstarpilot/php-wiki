@@ -121,6 +121,7 @@ return [
 
     'settings.label.search.mode' => 'Search mode',
 
+    'settings.label.ui.layout'      => 'Interface layout',
     'settings.label.ui.theme_color' => 'Theme color',
     'settings.label.ui.dark_mode'   => 'Dark mode',
     'settings.label.ui.custom_css'  => 'Custom CSS',
@@ -189,12 +190,15 @@ return [
 
     'settings.hint.search.mode' => 'simple uses LIKE. fts uses SQLite FTS5 or MySQL FULLTEXT and requires the index to be rebuilt.',
 
+    'settings.hint.ui.layout'      => 'wiki keeps the compact sidebar layout. docs uses a documentation layout with a wider navigation column and an in-page table of contents.',
     'settings.hint.ui.theme_color' => 'Hex color, for example #3b82f6.',
     'settings.hint.ui.dark_mode'   => 'auto follows the operating system preference.',
     'settings.hint.ui.custom_css'  => 'Injected into the <head> of every page.',
     'settings.hint.ui.custom_js'   => 'Injected before </body> on every page.',
 
     // Choice value labels
+    'settings.value.wiki'      => 'Wiki',
+    'settings.value.docs'      => 'Documentation',
     'settings.value.none'      => 'None',
     'settings.value.redis'     => 'Redis',
     'settings.value.local'     => 'Local filesystem',
@@ -301,6 +305,7 @@ return [
     'page.slug_hint_new'    => 'Used in the URL. Non-ASCII characters (including Chinese) are preserved. Leave empty to generate from the title.',
 
     // Translation group language management
+    'page.toc'              => 'On this page',
     'page.lang_select'      => 'Language version',
     'page.lang_new_hint'    => 'The default language of this new translation group.',
     'page.lang_create_hint' => 'Creating the {lang} version of this page.',

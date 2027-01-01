@@ -121,6 +121,7 @@ return [
 
     'settings.label.search.mode' => '搜索模式',
 
+    'settings.label.ui.layout'      => '界面布局',
     'settings.label.ui.theme_color' => '主题色',
     'settings.label.ui.dark_mode'   => '深色模式',
     'settings.label.ui.custom_css'  => '自定义 CSS',
@@ -189,12 +190,15 @@ return [
 
     'settings.hint.search.mode' => 'simple 使用 LIKE；fts 使用 SQLite FTS5 或 MySQL FULLTEXT，需要重建索引。',
 
+    'settings.hint.ui.layout'      => 'wiki 保持紧凑的侧边栏布局；docs 使用文档布局，导航栏更宽，并带本页目录。',
     'settings.hint.ui.theme_color' => '十六进制颜色，例如 #3b82f6。',
     'settings.hint.ui.dark_mode'   => 'auto 跟随操作系统的深色模式偏好。',
     'settings.hint.ui.custom_css'  => '注入到每页的 <head>。',
     'settings.hint.ui.custom_js'   => '注入到每页 </body> 之前。',
 
     // Choice values
+    'settings.value.wiki'      => 'Wiki',
+    'settings.value.docs'      => '文档',
     'settings.value.none'      => '不使用',
     'settings.value.redis'     => 'Redis',
     'settings.value.local'     => '本地文件系统',
@@ -301,6 +305,7 @@ return [
     'page.slug_hint_new'    => '用于 URL。非 ASCII 字符（包括中文）会被保留。留空则根据标题自动生成。',
 
     // 翻译组语言管理
+    'page.toc'              => '本页目录',
     'page.lang_select'      => '语言版本',
     'page.lang_new_hint'    => '新建翻译组的默认语言。',
     'page.lang_create_hint' => '正在为此页面创建 {lang} 版本。',

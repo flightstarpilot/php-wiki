@@ -83,6 +83,9 @@ if ($step === 'install') {
             // Initialize Models needed to seed the home page
             \Wiki\Models\TranslationGroup::init($db);
             \Wiki\Models\Page::init($db);
+            // Page writes touch the search index, so the service must know
+            // about the connection before the starter page is created.
+            \Wiki\Services\SearchService::init($db);
 
             // Create a starter home page so the front page is not empty
             $homeSlug = 'home';
@@ -133,7 +136,7 @@ if ($step === 'install') {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($t('install.title')) ?></title>
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="<?= e(url('assets/tailwind.min.js')) ?>"></script>
 </head>
 <body class="bg-slate-100 min-h-screen">
 <div class="max-w-2xl mx-auto py-12 px-4">
