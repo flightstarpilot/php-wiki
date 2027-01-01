@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Added
 
 - `ui.style` surface style: `classic` (flat, the previous look and the
@@ -179,5 +181,6 @@ published version to compare against.
 - Every PHP file except the three entry points is denied.
 - Automatic HTTPS redirect available as an opt-in setting.
 
-[Unreleased]: https://github.com/flightstarpilot/php-wiki/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/flightstarpilot/php-wiki/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/flightstarpilot/php-wiki/compare/v0.3.0...v0.4.0
 [0.2.0]: https://github.com/flightstarpilot/php-wiki/compare/v0.1.0...v0.2.0

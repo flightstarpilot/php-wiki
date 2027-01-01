@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 define('WIKI_ROOT', dirname(__DIR__));
-define('WIKI_VERSION', '0.1.0');
+define('WIKI_VERSION', '0.4.0');
 
 spl_autoload_register(function (string $class): void {
     $prefix = 'Wiki\\';

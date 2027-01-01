@@ -18,7 +18,7 @@ control. It returns an array:
         'app' => [
             'key'          => '64-char-hex-string',
             'installed'    => true,
-            'version'      => '0.1.0',
+            'version'      => '0.4.0',
             'installed_at' => '2026-01-01T00:00:00+00:00',
         ],
     ];

@@ -38,7 +38,7 @@ return [
         // 64-character hex string. Keep this secret.
         'key'          => 'replace-with-64-character-hex-string',
         'installed'    => false,
-        'version'      => '0.1.0',
+        'version'      => '0.4.0',
         'installed_at' => null,
     ],
 ];
